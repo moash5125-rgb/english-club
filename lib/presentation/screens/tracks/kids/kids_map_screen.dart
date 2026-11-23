@@ -9,7 +9,6 @@ import '../../../widgets/kids_clay/clay_3d_button.dart';
 import '../../../widgets/kids_clay/kids_top_hud.dart';
 import '../../../widgets/map/full_screen_scrollable_map.dart';
 import '../../../widgets/map/level_location_pin.dart';
-import '../../../widgets/leo_mascot_guide.dart';
 import 'kids_games_hub_screen.dart';
 import 'kids_leo_wardrobe_screen.dart';
 import 'kids_level_skills_screen.dart';
@@ -26,7 +25,6 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
     with SingleTickerProviderStateMixin {
   List<LevelModel> _levels = [];
   bool _isLoading = true;
-  bool _showLeoGuide = true;
 
   // Realistic Fog reveal animation controller
   late final AnimationController _fogController;
@@ -230,35 +228,6 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                     );
                   },
                 ),
-
-                // 3. Leo Mascot Guide Overlay
-                if (_showLeoGuide)
-                  Positioned(
-                    bottom: 24,
-                    right: 14,
-                    child: LeoMascotOverlay(
-                      message: "Welcome to Phonics Island! ✨ Tap Level 1 to enter Alphabet Kingdom!",
-                      actionLabel: "Let's Go! 🚀",
-                      onDismiss: () => setState(() => _showLeoGuide = false),
-                      onAction: () {
-                        setState(() => _showLeoGuide = false);
-                        if (_levels.isNotEmpty) {
-                          _onLevelTapped(_levels.first);
-                        }
-                      },
-                    ),
-                  )
-                else
-                  Positioned(
-                    bottom: 24,
-                    right: 18,
-                    child: LeoBuddyButton(
-                      onTap: () {
-                        setState(() => _showLeoGuide = true);
-                      },
-                      hasUnread: false,
-                    ),
-                  ),
               ],
             ),
     );

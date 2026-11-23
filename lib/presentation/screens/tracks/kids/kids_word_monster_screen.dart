@@ -6,6 +6,7 @@ import '../../../../core/services/offline_speech_service.dart';
 import '../../../../core/theme/kids_clay_theme.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
 import '../../../widgets/kids_clay/kids_sky_scaffold.dart';
+import '../../../widgets/kids_clay/rive_mascot_widget.dart';
 
 /// Word Monster Phonics Game (Screen 06)
 /// Cute friendly blue monster needing letter feeding to complete CVC phonics words!
@@ -229,13 +230,11 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
                       alignment: Alignment.center,
                       clipBehavior: Clip.none,
                       children: [
-                        // Furry 3D Blue Monster Render
-                        Image.asset(
-                          'assets/images/kids_clay/blue_monster_3d.png',
-                          width: 150,
-                          height: 150,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => Container(
+                        // Interactive Rive Word Monster (Screen 08)
+                        RiveMascotWidget.monster(
+                          width: 175,
+                          height: 175,
+                          fallback: Container(
                             width: 130,
                             height: 130,
                             decoration: const BoxDecoration(
@@ -328,20 +327,12 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (_isSuccess)
-                  GestureDetector(
+                  Clay3DButton.primary(
+                    text: _currentIndex < _puzzles.length - 1 ? 'NEXT MONSTER ➔' : 'YOU WON! 🌟',
+                    width: double.infinity,
+                    height: 56,
+                    fontSize: 18,
                     onTap: _nextPuzzle,
-                    child: Image.asset(
-                      'assets/images/kids_clay/btn_next_green_3d.png',
-                      height: 56,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => Clay3DButton.primary(
-                        text: _currentIndex < _puzzles.length - 1 ? 'NEXT MONSTER →' : 'YOU WON! 🌟',
-                        width: double.infinity,
-                        height: 56,
-                        fontSize: 18,
-                        onTap: _nextPuzzle,
-                      ),
-                    ),
                   )
                 else ...[
                   Text(

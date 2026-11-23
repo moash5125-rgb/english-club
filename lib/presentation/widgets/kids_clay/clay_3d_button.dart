@@ -249,42 +249,69 @@ class _Clay3DButtonState extends State<Clay3DButton> {
                     width: 1.5,
                   ),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
+                child: Stack(
+                  alignment: Alignment.center,
                   children: [
-                    if (widget.iconWidget != null) ...[
-                      widget.iconWidget!,
-                      const SizedBox(width: 8),
-                    ] else if (widget.icon != null) ...[
-                      Icon(
-                        widget.icon,
-                        color: widget.textColor,
-                        size: widget.fontSize + 4,
-                      ),
-                      const SizedBox(width: 8),
-                    ],
-                    Flexible(
-                      child: Text(
-                        widget.text,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.fredoka(
-                          fontSize: widget.fontSize,
-                          fontWeight: FontWeight.w700,
-                          color: widget.textColor,
-                          letterSpacing: 0.5,
-                          shadows: [
-                            Shadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              offset: const Offset(0, 1.5),
-                              blurRadius: 2,
-                            ),
-                          ],
+                    // Top Gloss Specular Highlight Capsule
+                    Positioned(
+                      top: 4,
+                      left: 16,
+                      right: 16,
+                      height: widget.height * 0.35,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(widget.borderRadius),
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.white.withValues(alpha: 0.5),
+                              Colors.white.withValues(alpha: 0.0),
+                            ],
+                          ),
                         ),
                       ),
+                    ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (widget.iconWidget != null) ...[
+                          widget.iconWidget!,
+                          const SizedBox(width: 8),
+                        ] else if (widget.icon != null) ...[
+                          Icon(
+                            widget.icon,
+                            color: widget.textColor,
+                            size: widget.fontSize + 4,
+                          ),
+                          const SizedBox(width: 8),
+                        ],
+                        Flexible(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              widget.text,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: GoogleFonts.fredoka(
+                                fontSize: widget.fontSize,
+                                fontWeight: FontWeight.w700,
+                                color: widget.textColor,
+                                letterSpacing: 0.8,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: 0.25),
+                                    offset: const Offset(0, 1.5),
+                                    blurRadius: 2,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),

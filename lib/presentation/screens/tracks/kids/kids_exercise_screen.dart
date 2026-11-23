@@ -13,6 +13,7 @@ import '../../../../data/repositories/progress_repository.dart';
 import '../../../providers/app_providers.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
 import '../../../widgets/kids_clay/rocket_progress_bar.dart';
+import '../../../widgets/kids_clay/rive_mascot_widget.dart';
 import '../../../widgets/kids_level_milestone_celebration_dialog.dart';
 import '../../../widgets/living_kids_background.dart';
 
@@ -321,70 +322,7 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
     }
   }
 
-  /// Maps target word from the PDF curriculum to its exact real image asset
-  String? _getExerciseImage(ExerciseModel ex) {
-    final audio = (ex.audioText ?? '').toLowerCase().trim();
-    final ans = ex.correctAnswer.toLowerCase().trim();
-    final prompt = ex.promptText.toLowerCase();
 
-    const words = [
-      // Level 1: Alphabet Adventure
-      'apple', 'alligator', 'bear', 'ball', 'cat', 'car',
-      'dog', 'duck', 'elephant', 'egg', 'fish', 'frog',
-      'goat', 'gift', 'hat', 'horse', 'house', 'igloo',
-      'jam', 'jet', 'kangaroo', 'key', 'kite', 'lion',
-      'monkey', 'moon', 'nest', 'nut', 'octopus', 'ostrich',
-      'panda', 'peach', 'queen', 'quilt', 'rabbit', 'robot',
-      'sun', 'seal', 'tiger', 'tent', 'turtle', 'umbrella',
-      'van', 'violin', 'watch', 'xylophone', 'yo-yo', 'zebra',
-      // Level 2: Short Vowels (CVC)
-      'ram', 'fan', 'pan', 'can', 'bag', 'cap', 'map', 'bat', 'rat',
-      'web', 'net', 'hen', 'bed', 'bib', 'zip', 'kid', 'lid', 'pig',
-      'nib', 'pin', 'fin', 'fig', 'wig', 'bin', 'six', 'pot', 'top',
-      'mop', 'hop', 'pop', 'bug', 'rug', 'mug', 'jug', 'cup', 'pup',
-      'hut', 'tub', 'cub', 'sub', 'bun',
-      // Level 3: Long Vowels (Magic e & Vowel Teams)
-      'cake', 'lake', 'game', 'gate', 'wave', 'tape', 'bike', 'kite',
-      'pine', 'five', 'lime', 'hive', 'bone', 'rose', 'rope', 'cube',
-      'tube', 'mule', 'rain', 'train', 'snail', 'mail', 'hay', 'tray',
-      'bee', 'tree', 'leaf', 'light', 'night', 'pie', 'tie', 'fly',
-      'sky', 'boat', 'coat', 'soap', 'bow', 'snow', 'blue', 'glue',
-      'fruit', 'juice', 'spoon',
-      // Level 4: Consonant Blends & Digraphs Adventure
-      'blanket', 'clock', 'flag', 'glass', 'plane', 'slide',
-      'bread', 'crab', 'drum', 'grapes', 'truck',
-      'star', 'swan', 'sweater', 'spider',
-      'chair', 'chick', 'sheep', 'ship', 'shell',
-      'three', 'whale', 'wheel', 'whistle', 'phone', 'dolphin',
-      'knight', 'wreath', 'lamb',
-      'bank', 'ring', 'swing', 'pond', 'bell',
-      'belt', 'lamp', 'desk', 'circus', 'giraffe',
-      // Level 5: Letter Combinations & Advanced Phonics
-      'park', 'farm', 'corn',
-      'bird', 'girl', 'nurse', 'purse',
-      'coin', 'point', 'boil', 'boy', 'toy', 'royal',
-      'mouse', 'cloud', 'cow', 'owl', 'town',
-      'book', 'saw', 'claw', 'straw',
-      'city', 'pencil', 'gem', 'bridge', 'badge',
-      'wrap', 'comb', 'ghost'
-    ];
-
-    for (final w in words) {
-      if (audio == w ||
-          ans == w ||
-          prompt.contains('($w)') ||
-          prompt.contains('___${w.substring(1)}') ||
-          prompt.contains('___$w') ||
-          prompt.contains(' $w ') ||
-          prompt.contains(' $w.') ||
-          prompt.contains(' $w!') ||
-          prompt.contains(' $w?') ||
-          prompt.contains('"$w"')) {
-        return 'assets/phonics/items/$w.png';
-      }
-    }
-    return null;
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -578,11 +516,9 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
   }
 
   Widget _buildClayQuestCard(ExerciseModel currentEx) {
-    final imagePath = _getExerciseImage(currentEx);
-
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
         color: const Color(0xFFFFF8EC),
         borderRadius: BorderRadius.circular(28),
@@ -603,220 +539,103 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
           width: 2.0,
         ),
       ),
-      child: Column(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Display the real item image ONLY if it matches the current word
-          if (imagePath != null) ...[
-            Container(
-              height: 110,
-              width: 130,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-                border: Border.all(
-                  color: const Color(0xFFFFD54F).withOpacity(0.6),
-                  width: 1.5,
-                ),
-              ),
-              child: Image.asset(
-                imagePath,
-                fit: BoxFit.contain,
-              ),
-            ),
-            const SizedBox(height: 10),
-          ] else if (currentEx.audioText != null && currentEx.audioText!.length == 1) ...[
-            Container(
-              width: 84,
-              height: 84,
-              decoration: BoxDecoration(
+          // 1. Live Animated Fox Mascot from Rive (Screen 09)
+          RiveMascotWidget.fox(
+            width: 82,
+            height: 82,
+            fallback: Container(
+              width: 70,
+              height: 70,
+              decoration: const BoxDecoration(
+                color: Color(0xFFFFE0B2),
                 shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFFD54F), Color(0xFFFF9500)],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFFF9500).withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
-              child: Center(
-                child: Text(
-                  '${currentEx.audioText!.toUpperCase()}${currentEx.audioText!.toLowerCase()}',
-                  style: GoogleFonts.fredoka(
-                    fontSize: 34,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 10),
-          ],
-
-          // Question Prompt Text
-          Text(
-            currentEx.promptText,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.fredoka(
-              fontSize: 19,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E293B),
+              child: const Icon(Icons.face_rounded, size: 44, color: Color(0xFFE65100)),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(width: 12),
 
-          // Phonics Sub-hint Badge (Safe Wrap)
-          if (currentEx.audioText != null && currentEx.audioText!.isNotEmpty)
-            Builder(
-              builder: (context) {
-                final text = currentEx.audioText!.trim();
-                final isSingleWord = !text.contains(' ') && text.length <= 12;
-                final hintStr = isSingleWord
-                    ? 'Sound: /${text.toLowerCase().split('').join(' · ')}/'
-                    : 'Clear US Pronunciation';
-                return Container(
-                  constraints: const BoxConstraints(maxWidth: 290),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFECFDF5),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFA7F3D0)),
+          // 2. Speech Bubble Prompt
+          Expanded(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFFE0B2), width: 1.8),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 6,
+                    offset: const Offset(0, 2),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.graphic_eq_rounded, size: 14, color: Color(0xFF059669)),
-                      const SizedBox(width: 5),
-                      Flexible(
-                        child: Text(
-                          hintStr,
-                          maxLines: 1,
-                          softWrap: true,
+                ],
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          currentEx.promptText,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: GoogleFonts.plusJakartaSans(
-                            fontSize: 11.5,
+                          style: GoogleFonts.fredoka(
+                            fontSize: 16.5,
                             fontWeight: FontWeight.w700,
-                            color: const Color(0xFF059669),
+                            color: const Color(0xFF1E293B),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          const SizedBox(height: 14),
-
-          // Tactile 3D Speaker & Slow Buttons
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              // 3D Speaker Button
-              GestureDetector(
-                onTap: () => _playAudio(_getTargetSpokenText(currentEx)),
-                child: Image.asset(
-                  'assets/images/kids_clay/btn_speaker_orange_3d.png',
-                  width: 64,
-                  height: 64,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFFFFA726), Color(0xFFF57C00)],
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFE65100).withOpacity(0.5),
-                          offset: const Offset(0, 4),
-                          blurRadius: 0,
-                        ),
+                        if (currentEx.audioText != null && currentEx.audioText!.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Text(
+                              'Tap speaker to hear sound',
+                              style: GoogleFonts.fredoka(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF64748B),
+                              ),
+                            ),
+                          ),
                       ],
-                      border: Border.all(color: Colors.white, width: 2),
                     ),
-                    child: Center(
+                  ),
+                  const SizedBox(width: 8),
+
+                  // 3. Audio Speaker Button (Screen 09)
+                  GestureDetector(
+                    onTap: () => _playAudio(_getTargetSpokenText(currentEx)),
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF38BDF8),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF0284C7).withOpacity(0.4),
+                            blurRadius: 6,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
                       child: Icon(
                         _isSpeakingTts ? Icons.volume_up_rounded : Icons.volume_down_rounded,
-                        size: 32,
                         color: Colors.white,
+                        size: 24,
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(width: 14),
-
-              // Green Turtle Slow Replay Button
-              GestureDetector(
-                onTap: () => _playAudio(_getTargetSpokenText(currentEx), slow: true),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFA5D6A7), width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF2E7D32).withOpacity(0.2),
-                        offset: const Offset(0, 3),
-                        blurRadius: 0,
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      const Text('🐢', style: TextStyle(fontSize: 18)),
-                      const SizedBox(width: 6),
-                      Text(
-                        'Slow 0.3x',
-                        style: GoogleFonts.fredoka(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF2E7D32),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // Equalizer Animated Bars
-          AnimatedBuilder(
-            animation: _waveController,
-            builder: (context, _) {
-              return Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(5, (i) {
-                  final h = 6.0 + 12.0 * sin((_waveController.value + i * 0.25) * pi).abs();
-                  return Container(
-                    width: 3.5,
-                    height: _isSpeakingTts ? h : 6.0,
-                    margin: const EdgeInsets.symmetric(horizontal: 2.5),
-                    decoration: BoxDecoration(
-                      color: i % 2 == 0 ? const Color(0xFF10B981) : const Color(0xFFFF9500),
-                      borderRadius: BorderRadius.circular(3),
-                    ),
-                  );
-                }),
-              );
-            },
+            ),
           ),
         ],
       ),
@@ -835,15 +654,6 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
     } else {
       return _buildListeningMechanic(ex);
     }
-  }
-
-  String? _get3DCardAsset(String opt) {
-    final lower = opt.toLowerCase().trim();
-    if (lower == 'apple') return 'assets/images/kids_clay/card_apple_3d.png';
-    if (lower == 'banana') return 'assets/images/kids_clay/card_banana_3d.png';
-    if (lower == 'cat') return 'assets/images/kids_clay/card_cat_3d.png';
-    if (lower == 'car') return 'assets/images/kids_clay/card_car_3d.png';
-    return null;
   }
 
   // 1. Listening Mechanic: 2x2 Cushioned 3D Clay Cards
@@ -881,8 +691,7 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
         final isSelected = _selectedOption == opt;
         final color = cardBorderColors[idx % cardBorderColors.length];
         final isHint = _hearts <= 1 && opt.trim().toLowerCase() == ex.correctAnswer.trim().toLowerCase();
-        final card3dAsset = _get3DCardAsset(opt);
-        final phonicsAsset = card3dAsset == null ? _getPhonicsItemAsset(opt) : null;
+        final phonicsAsset = _getPhonicsItemAsset(opt);
 
         return TactilePress(
           onTap: () {
@@ -891,12 +700,12 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(
               color: isSelected
                   ? color.withOpacity(0.12)
                   : (isHint ? const Color(0xFFFEF3C7) : const Color(0xFFFFF8EC)),
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(24),
               border: Border.all(
                 color: isSelected
                     ? color
@@ -917,7 +726,7 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
             ),
             child: Stack(
               children: [
-                // Top Letter Badge
+                // Top Letter Badge (A, B, C, D)
                 Positioned(
                   top: 2,
                   left: 2,
@@ -949,55 +758,52 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
                     child: Icon(Icons.check_circle_rounded, size: 22, color: color),
                   ),
 
-                // Center Content: 3D Render or Phonics Image or Big Letter
+                // Center Content: Clean Transparent Phonics Illustration or Big Letter
                 Positioned.fill(
                   child: Padding(
-                    padding: const EdgeInsets.only(top: 8.0, bottom: 22.0),
+                    padding: const EdgeInsets.only(top: 8.0, bottom: 24.0),
                     child: Center(
-                      child: card3dAsset != null
+                      child: phonicsAsset != null
                           ? Image.asset(
-                              card3dAsset,
+                              phonicsAsset,
                               fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Text(
+                                opt,
+                                style: GoogleFonts.fredoka(
+                                  fontSize: opt.length == 1 ? 32 : 18,
+                                  fontWeight: FontWeight.w700,
+                                  color: isSelected ? color : const Color(0xFF1E293B),
+                                ),
+                              ),
                             )
-                          : (phonicsAsset != null
-                              ? Image.asset(
-                                  phonicsAsset,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => Text(
-                                    opt,
-                                    style: GoogleFonts.fredoka(
-                                      fontSize: opt.length == 1 ? 32 : 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: isSelected ? color : const Color(0xFF1E293B),
-                                    ),
-                                  ),
-                                )
-                              : Text(
-                                  opt,
-                                  style: GoogleFonts.fredoka(
-                                    fontSize: opt.length == 1 ? 34 : 18,
-                                    fontWeight: FontWeight.w700,
-                                    color: isSelected ? color : const Color(0xFF1E293B),
-                                  ),
-                                )),
+                          : Text(
+                              opt,
+                              style: GoogleFonts.fredoka(
+                                fontSize: opt.length == 1 ? 34 : 20,
+                                fontWeight: FontWeight.w700,
+                                color: isSelected ? color : const Color(0xFF1E293B),
+                              ),
+                            ),
                     ),
                   ),
                 ),
 
-                // Bottom Word Label
+                // Bottom Word Label (with FittedBox to guarantee ZERO overflow)
                 Positioned(
                   bottom: 2,
-                  left: 0,
-                  right: 0,
-                  child: Text(
-                    opt,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.fredoka(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: isSelected ? color : const Color(0xFF1E293B),
+                  left: 4,
+                  right: 4,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      opt,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      style: GoogleFonts.fredoka(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                        color: isSelected ? color : const Color(0xFF1E293B),
+                      ),
                     ),
                   ),
                 ),

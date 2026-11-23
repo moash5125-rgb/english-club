@@ -8,6 +8,7 @@ import '../../core/theme/kids_clay_theme.dart';
 import '../../core/widgets/tactile_press.dart';
 import '../../data/models/level_model.dart';
 import 'kids_clay/clay_3d_button.dart';
+import 'kids_clay/rive_mascot_widget.dart';
 
 class KidsLevelMilestoneCelebrationDialog extends StatefulWidget {
   final LevelModel level;
@@ -115,14 +116,6 @@ class _KidsLevelMilestoneCelebrationDialogState
 
   @override
   Widget build(BuildContext context) {
-    final mascotEmoji = widget.level.levelNumber == 1
-        ? '🦁'
-        : (widget.level.levelNumber == 2
-            ? '🐱'
-            : (widget.level.levelNumber == 3
-                ? '🐝'
-                : (widget.level.levelNumber == 4 ? '🐸' : '🦅')));
-
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
@@ -212,45 +205,16 @@ class _KidsLevelMilestoneCelebrationDialogState
                         },
                       ),
 
-                      // Elastic Bouncing 3D Trophy Badge
+                      // Live Animated Duolingo Treasure Chest from Rive (Screen 04)
                       ScaleTransition(
                         scale: _badgeScale,
-                        child: Container(
-                          width: 100,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: const LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [Color(0xFFFFE082), Color(0xFFFF9100)],
-                            ),
-                            border: Border.all(color: Colors.white, width: 3.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFFF6D00).withOpacity(0.4),
-                                blurRadius: 18,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
-                          ),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              const Icon(
-                                Icons.emoji_events_rounded,
-                                size: 54,
-                                color: Colors.white,
-                              ),
-                              Positioned(
-                                bottom: 6,
-                                right: 6,
-                                child: Text(
-                                  mascotEmoji,
-                                  style: GoogleFonts.notoColorEmoji(fontSize: 22),
-                                ),
-                              ),
-                            ],
+                        child: RiveMascotWidget.chest(
+                          width: 130,
+                          height: 130,
+                          fallback: const Icon(
+                            Icons.emoji_events_rounded,
+                            size: 64,
+                            color: Color(0xFFFF9100),
                           ),
                         ),
                       ),

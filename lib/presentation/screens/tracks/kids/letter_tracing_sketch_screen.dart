@@ -716,15 +716,13 @@ class _LetterTracingSketchScreenState
 
           const SizedBox(width: 8),
 
-          // Chunky 3D Green DONE Button (Authentic 3D Asset)
-          GestureDetector(
+          // Chunky 3D Green DONE Button (Procedural 3D Clay)
+          Clay3DButton.primary(
+            text: 'DONE',
+            width: 104,
+            height: 48,
+            fontSize: 16,
             onTap: _submitAttempt,
-            child: Image.asset(
-              'assets/images/kids_clay/btn_done_3d.png',
-              width: 118,
-              height: 52,
-              fit: BoxFit.contain,
-            ),
           ),
         ],
       ),
