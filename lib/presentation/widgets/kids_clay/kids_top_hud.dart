@@ -35,10 +35,7 @@ class KidsTopHud extends StatelessWidget {
         children: [
           // 1. Back Button (or Stars if back is hidden)
           if (showBackButton)
-            _buildCircleIconButton(
-              icon: Icons.arrow_back_rounded,
-              color: KidsClayTheme.phonicsPurple,
-              lipColor: KidsClayTheme.phonicsPurpleLip,
+            GestureDetector(
               onTap: () {
                 try {
                   HapticFeedback.lightImpact();
@@ -49,6 +46,24 @@ class KidsTopHud extends StatelessWidget {
                   Navigator.of(context).maybePop();
                 }
               },
+              child: Image.asset(
+                'assets/images/kids_clay/btn_back_purple_3d.png',
+                width: 44,
+                height: 44,
+                fit: BoxFit.contain,
+                errorBuilder: (_, __, ___) => _buildCircleIconButton(
+                  icon: Icons.arrow_back_rounded,
+                  color: KidsClayTheme.phonicsPurple,
+                  lipColor: KidsClayTheme.phonicsPurpleLip,
+                  onTap: () {
+                    if (onBackTap != null) {
+                      onBackTap!();
+                    } else {
+                      Navigator.of(context).maybePop();
+                    }
+                  },
+                ),
+              ),
             )
           else
             const SizedBox(width: 44),
@@ -57,26 +72,86 @@ class KidsTopHud extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Stars Pill
+              // Stars Pill (3D Asset)
               GestureDetector(
                 onTap: onStarsTap,
-                child: _buildMetricPill(
-                  emoji: '⭐',
-                  value: '$stars',
-                  surfaceColor: KidsClayTheme.cardWarmCream,
-                  borderColor: KidsClayTheme.treasureGold,
-                  textColor: KidsClayTheme.textCocoaDark,
+                child: Container(
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF8EC),
+                    borderRadius: BorderRadius.circular(19),
+                    border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB300).withValues(alpha: 0.25),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Image.asset(
+                        'assets/images/kids_clay/stars_hud_pill_3d.png',
+                        width: 24,
+                        height: 24,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Text('⭐', style: TextStyle(fontSize: 14)),
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        '$stars',
+                        style: GoogleFonts.fredoka(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: KidsClayTheme.textCocoaDark,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
 
               // Streak Flame Pill
-              _buildMetricPill(
-                emoji: '🔥',
-                value: '$streakDays',
-                surfaceColor: KidsClayTheme.cardWarmCream,
-                borderColor: KidsClayTheme.speakingOrange,
-                textColor: KidsClayTheme.speakingOrangeLip,
+              Container(
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF8EC),
+                  borderRadius: BorderRadius.circular(19),
+                  border: Border.all(color: const Color(0xFFFFAB91), width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFF7043).withValues(alpha: 0.2),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      'assets/images/kids_clay/streak_hud_pill_3d.png',
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Text('🔥', style: TextStyle(fontSize: 14)),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      '$streakDays',
+                      style: GoogleFonts.fredoka(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: KidsClayTheme.speakingOrangeLip,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -91,29 +166,36 @@ class KidsTopHud extends StatelessWidget {
                 onParentsTap?.call();
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                height: 38,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: KidsClayTheme.phonicsPurple,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(19),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.6),
+                    color: Colors.white.withValues(alpha: 0.7),
                     width: 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: KidsClayTheme.phonicsPurpleLip.withValues(alpha: 0.4),
-                      blurRadius: 6,
+                      color: KidsClayTheme.phonicsPurpleLip.withValues(alpha: 0.5),
                       offset: const Offset(0, 3),
+                      blurRadius: 0,
                     ),
                   ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
-                      Icons.lock_rounded,
-                      color: Colors.white,
-                      size: 14,
+                    Image.asset(
+                      'assets/images/kids_clay/parents_hud_pill_3d.png',
+                      width: 22,
+                      height: 22,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => const Icon(
+                        Icons.lock_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
                     ),
                     const SizedBox(width: 5),
                     Text(
@@ -166,48 +248,6 @@ class KidsTopHud extends StatelessWidget {
           color: Colors.white,
           size: 22,
         ),
-      ),
-    );
-  }
-
-  Widget _buildMetricPill({
-    required String emoji,
-    required String value,
-    required Color surfaceColor,
-    required Color borderColor,
-    required Color textColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: surfaceColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: 2.0),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            emoji,
-            style: const TextStyle(fontSize: 15),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            value,
-            style: GoogleFonts.fredoka(
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
-              color: textColor,
-            ),
-          ),
-        ],
       ),
     );
   }

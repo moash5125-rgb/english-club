@@ -142,12 +142,14 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildBottomNavTab(
+                assetPath: 'assets/images/kids_clay/nav_map_3d.png',
                 icon: Icons.map_rounded,
                 label: 'Map',
                 isActive: true,
                 onTap: () {},
               ),
               _buildBottomNavTab(
+                assetPath: 'assets/images/kids_clay/nav_games_3d.png',
                 icon: Icons.sports_esports_rounded,
                 label: 'Games',
                 isActive: false,
@@ -160,6 +162,7 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                 },
               ),
               _buildBottomNavTab(
+                assetPath: 'assets/images/kids_clay/nav_pets_3d.png',
                 icon: Icons.face_rounded,
                 label: 'My Explorer',
                 isActive: false,
@@ -172,6 +175,7 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                 },
               ),
               _buildBottomNavTab(
+                assetPath: 'assets/images/kids_clay/nav_rewards_3d.png',
                 icon: Icons.shield_rounded,
                 label: 'Parents',
                 isActive: false,
@@ -261,6 +265,7 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
   }
 
   Widget _buildBottomNavTab({
+    String? assetPath,
     required IconData icon,
     required String label,
     required bool isActive,
@@ -277,16 +282,28 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
             decoration: BoxDecoration(
               color: isActive ? const Color(0xFFFEF3C7) : Colors.transparent,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Icon(
-              icon,
-              size: 24,
-              color: isActive ? KidsClayTheme.speakingOrangeLip : const Color(0xFF64748B),
-            ),
+            child: assetPath != null
+                ? Image.asset(
+                    assetPath,
+                    width: 28,
+                    height: 28,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Icon(
+                      icon,
+                      size: 24,
+                      color: isActive ? KidsClayTheme.speakingOrangeLip : const Color(0xFF64748B),
+                    ),
+                  )
+                : Icon(
+                    icon,
+                    size: 24,
+                    color: isActive ? KidsClayTheme.speakingOrangeLip : const Color(0xFF64748B),
+                  ),
           ),
           const SizedBox(height: 2),
           Text(

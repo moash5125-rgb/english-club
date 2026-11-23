@@ -26,6 +26,7 @@ class _KidsLeoWardrobeScreenState extends State<KidsLeoWardrobeScreen> {
       'type': 'hat',
       'name': 'Safari Hat',
       'emoji': '🤠',
+      'asset': 'assets/images/kids_clay/wardrobe_safari_hat_3d.png',
       'price': 0,
       'isOwned': true,
     },
@@ -34,6 +35,7 @@ class _KidsLeoWardrobeScreenState extends State<KidsLeoWardrobeScreen> {
       'type': 'glasses',
       'name': 'Cool Shades',
       'emoji': '🕶️',
+      'asset': 'assets/images/kids_clay/wardrobe_sunglasses_3d.png',
       'price': 100,
       'isOwned': true,
     },
@@ -42,6 +44,7 @@ class _KidsLeoWardrobeScreenState extends State<KidsLeoWardrobeScreen> {
       'type': 'cape',
       'name': 'Hero Cape',
       'emoji': '🦸',
+      'asset': 'assets/images/kids_clay/wardrobe_royal_cape_3d.png',
       'price': 150,
       'isOwned': false,
     },
@@ -50,15 +53,17 @@ class _KidsLeoWardrobeScreenState extends State<KidsLeoWardrobeScreen> {
       'type': 'hat',
       'name': 'Wizard Hat',
       'emoji': '🧙',
+      'asset': 'assets/images/kids_clay/wardrobe_wizard_hat_3d.png',
       'price': 180,
       'isOwned': false,
     },
     {
-      'id': 'party',
-      'type': 'hat',
-      'name': 'Party Crown',
-      'emoji': '🎉',
-      'price': 80,
+      'id': 'rainbow_boots',
+      'type': 'boots',
+      'name': 'Rainbow Boots',
+      'emoji': '👢',
+      'asset': 'assets/images/kids_clay/wardrobe_rainbow_boots_3d.png',
+      'price': 120,
       'isOwned': false,
     },
   ];
@@ -125,24 +130,23 @@ class _KidsLeoWardrobeScreenState extends State<KidsLeoWardrobeScreen> {
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.of(context).pop(),
-                        child: Container(
+                        child: Image.asset(
+                          'assets/images/kids_clay/btn_back_purple_3d.png',
                           width: 44,
                           height: 44,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 8,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.arrow_back_rounded,
-                            color: Color(0xFF4A148C),
-                            size: 22,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 44,
+                            height: 44,
+                            decoration: const BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.arrow_back_rounded,
+                              color: Color(0xFF4A148C),
+                              size: 22,
+                            ),
                           ),
                         ),
                       ),
@@ -188,35 +192,50 @@ class _KidsLeoWardrobeScreenState extends State<KidsLeoWardrobeScreen> {
                   ),
                 ),
 
-                // Spotlight Stage with Leo
+                // Spotlight Stage with Leo on 3D Pedestal (Screen 10)
                 Container(
-                  height: 180,
+                  height: 190,
                   alignment: Alignment.center,
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Circular Stage Light
+                      // Circular Stage Glow
                       Container(
-                        width: 140,
-                        height: 140,
+                        width: 150,
+                        height: 150,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white.withValues(alpha: 0.12),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.amber.withValues(alpha: 0.3),
-                              blurRadius: 30,
-                              spreadRadius: 6,
+                              color: Colors.amber.withValues(alpha: 0.35),
+                              blurRadius: 32,
+                              spreadRadius: 8,
                             ),
                           ],
                         ),
                       ),
-                      LeoMascotWidget(
-                        size: 110,
-                        state: LeoMascotState.celebrate,
-                        equippedHat: _equippedHat,
-                        equippedGlasses: _equippedGlasses,
-                        equippedCape: _equippedCape,
+                      // 3D Avatar Pedestal Base
+                      Positioned(
+                        bottom: 4,
+                        child: Image.asset(
+                          'assets/images/kids_clay/avatar_pedestal_3d.png',
+                          width: 140,
+                          height: 48,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                      ),
+                      // Leo Explorer
+                      Positioned(
+                        bottom: 24,
+                        child: LeoMascotWidget(
+                          size: 110,
+                          state: LeoMascotState.celebrate,
+                          equippedHat: _equippedHat,
+                          equippedGlasses: _equippedGlasses,
+                          equippedCape: _equippedCape,
+                        ),
                       ),
                     ],
                   ),
@@ -371,7 +390,16 @@ class _KidsLeoWardrobeScreenState extends State<KidsLeoWardrobeScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(item['emoji'] as String, style: const TextStyle(fontSize: 34)),
+                if (item['asset'] != null)
+                  Image.asset(
+                    item['asset'] as String,
+                    width: 44,
+                    height: 44,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Text(item['emoji'] as String, style: const TextStyle(fontSize: 34)),
+                  )
+                else
+                  Text(item['emoji'] as String, style: const TextStyle(fontSize: 34)),
                 const SizedBox(height: 6),
                 Text(
                   item['name'] as String,

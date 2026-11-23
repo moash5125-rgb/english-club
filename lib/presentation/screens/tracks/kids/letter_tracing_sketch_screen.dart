@@ -389,8 +389,6 @@ class _LetterTracingSketchScreenState
 
   /// Top HUD: Purple round back button, 3-star level progress bar, blue 3D audio button
   Widget _buildTopBar() {
-    final progress = (_currentIndex + 1) / _activeItems.length;
-
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 6.0),
       child: Row(
@@ -399,141 +397,29 @@ class _LetterTracingSketchScreenState
           // Purple 3D Round Back Button
           GestureDetector(
             onTap: () => Navigator.of(context).pop(),
-            child: Container(
+            child: Image.asset(
+              'assets/images/kids_clay/btn_back_purple_3d.png',
               width: 48,
               height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFC084FC),
-                    Color(0xFFA855F7),
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF7E22CE).withOpacity(0.6),
-                    offset: const Offset(0, 4),
-                    blurRadius: 0,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
-                    offset: const Offset(0, 6),
-                    blurRadius: 8,
-                  ),
-                ],
-                border: Border.all(color: Colors.white.withOpacity(0.8), width: 2),
-              ),
-              child: const Icon(
-                Icons.arrow_back_ios_new_rounded,
-                size: 20,
-                color: Colors.white,
-              ),
+              fit: BoxFit.contain,
             ),
           ),
 
-          // 3-Star Level Progress Capsule
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.92),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 8,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-              border: Border.all(color: const Color(0xFFFFD54F), width: 2),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Star 1
-                Icon(
-                  progress >= 0.33 ? Icons.star_rounded : Icons.star_outline_rounded,
-                  color: const Color(0xFFFFB800),
-                  size: 24,
-                ),
-                const SizedBox(width: 2),
-                // Star 2
-                Icon(
-                  progress >= 0.66 ? Icons.star_rounded : Icons.star_outline_rounded,
-                  color: const Color(0xFFFFB800),
-                  size: 26,
-                ),
-                const SizedBox(width: 2),
-                // Star 3
-                Icon(
-                  progress >= 0.99 ? Icons.star_rounded : Icons.star_outline_rounded,
-                  color: const Color(0xFFFFB800),
-                  size: 24,
-                ),
-                const SizedBox(width: 8),
-                // Progress capsule
-                Container(
-                  width: 90,
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE2E8F0),
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: Colors.white, width: 1.5),
-                  ),
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: progress.clamp(0.05, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFFFFB800), Color(0xFFFF7A00)],
-                        ),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+          // 3-Star Level Progress Capsule (Authentic 3D Asset)
+          Image.asset(
+            'assets/images/kids_clay/star_progress_capsule_3d.png',
+            height: 42,
+            fit: BoxFit.contain,
           ),
 
           // Sky Blue 3D Round Speaker Button
           TactilePress(
             onTap: _speakCurrentLetter,
-            child: Container(
+            child: Image.asset(
+              'assets/images/kids_clay/btn_audio_blue_3d.png',
               width: 48,
               height: 48,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFF60A5FA),
-                    Color(0xFF2563EB),
-                  ],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF1D4ED8).withOpacity(0.6),
-                    offset: const Offset(0, 4),
-                    blurRadius: 0,
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.15),
-                    offset: const Offset(0, 6),
-                    blurRadius: 8,
-                  ),
-                ],
-                border: Border.all(color: Colors.white.withOpacity(0.8), width: 2),
-              ),
-              child: Icon(
-                _isSpeaking ? Icons.volume_up_rounded : Icons.volume_down_rounded,
-                size: 24,
-                color: Colors.white,
-              ),
+              fit: BoxFit.contain,
             ),
           ),
         ],
@@ -548,28 +434,12 @@ class _LetterTracingSketchScreenState
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Friendly Leo Mascot Head
-          Container(
-            width: 70,
-            height: 70,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFFFFE0B2),
-              border: Border.all(color: Colors.white, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.12),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: const Center(
-              child: Text(
-                '🦁',
-                style: TextStyle(fontSize: 42),
-              ),
-            ),
+          // Authentic 3D Leo Mascot from reference Screen 07
+          Image.asset(
+            'assets/images/kids_clay/leo_explorer_3d.png',
+            width: 76,
+            height: 76,
+            fit: BoxFit.contain,
           ),
 
           const SizedBox(width: 12),
@@ -577,7 +447,7 @@ class _LetterTracingSketchScreenState
           // Cream Pill Badge: e.g. "🍎 A is for Apple"
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
                 color: const Color(0xFFFFF8EC),
                 borderRadius: BorderRadius.circular(24),
@@ -592,10 +462,17 @@ class _LetterTracingSketchScreenState
               ),
               child: Row(
                 children: [
-                  Text(
-                    item.emoji,
-                    style: const TextStyle(fontSize: 26),
-                  ),
+                  item.upper == 'A'
+                      ? Image.asset(
+                          'assets/images/kids_clay/apple_3d.png',
+                          width: 36,
+                          height: 36,
+                          fit: BoxFit.contain,
+                        )
+                      : Text(
+                          item.emoji,
+                          style: const TextStyle(fontSize: 26),
+                        ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -672,6 +549,33 @@ class _LetterTracingSketchScreenState
                   ),
                 ),
 
+                // 1B. 3D Start Node 1 (Authentic 3D Asset)
+                Positioned(
+                  top: 22,
+                  left: 0,
+                  right: 0,
+                  child: Center(
+                    child: Image.asset(
+                      'assets/images/kids_clay/start_node_1_3d.png',
+                      width: 42,
+                      height: 42,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ),
+
+                // 1C. 3D Finish Flag (Authentic 3D Asset)
+                Positioned(
+                  bottom: 24,
+                  left: 30,
+                  child: Image.asset(
+                    'assets/images/kids_clay/finish_flag_3d.png',
+                    width: 44,
+                    height: 52,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+
                 // 2. Freehand Tracing Layer (User touch)
                 Positioned.fill(
                   child: GestureDetector(
@@ -704,41 +608,17 @@ class _LetterTracingSketchScreenState
                   ),
                 ),
 
-                // 3. Sliding Golden 3D Star with Rainbow Sparkle Trail
+                // 3. Sliding Golden 3D Star with Rainbow Sparkle Trail (Authentic 3D Asset)
                 if (_currentPointerPos != null)
                   Positioned(
-                    left: _currentPointerPos!.dx - 22,
-                    top: _currentPointerPos!.dy - 22,
+                    left: _currentPointerPos!.dx - 32,
+                    top: _currentPointerPos!.dy - 65,
                     child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: _sparkleController,
-                        builder: (context, _) {
-                          return Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              // Rainbow glow trail
-                              Container(
-                                width: 54,
-                                height: 54,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  gradient: RadialGradient(
-                                    colors: [
-                                      Colors.yellow.withOpacity(0.6),
-                                      Colors.orange.withOpacity(0.3),
-                                      Colors.transparent,
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              // 3D Star
-                              const Text(
-                                '⭐',
-                                style: TextStyle(fontSize: 34),
-                              ),
-                            ],
-                          );
-                        },
+                      child: Image.asset(
+                        'assets/images/kids_clay/star_rainbow_trail_3d.png',
+                        width: 72,
+                        height: 110,
+                        fit: BoxFit.contain,
                       ),
                     ),
                   ),
@@ -823,42 +703,28 @@ class _LetterTracingSketchScreenState
 
           const SizedBox(width: 8),
 
-          // Purple 3D Eraser Button
+          // Purple 3D Eraser (Authentic 3D Asset)
           GestureDetector(
             onTap: _clearCanvas,
-            child: Container(
-              width: 50,
-              height: 46,
-              decoration: BoxDecoration(
-                color: const Color(0xFFE9D5FF),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFC084FC).withOpacity(0.6),
-                    offset: const Offset(0, 4),
-                    blurRadius: 0,
-                  ),
-                ],
-                border: Border.all(color: Colors.white, width: 2),
-              ),
-              child: const Center(
-                child: Text(
-                  '🧽',
-                  style: TextStyle(fontSize: 22),
-                ),
-              ),
+            child: Image.asset(
+              'assets/images/kids_clay/eraser_3d.png',
+              width: 52,
+              height: 52,
+              fit: BoxFit.contain,
             ),
           ),
 
           const SizedBox(width: 8),
 
-          // Chunky 3D Green DONE Button
-          Clay3DButton.primary(
-            text: 'DONE',
-            width: 105,
-            height: 48,
-            fontSize: 16,
+          // Chunky 3D Green DONE Button (Authentic 3D Asset)
+          GestureDetector(
             onTap: _submitAttempt,
+            child: Image.asset(
+              'assets/images/kids_clay/btn_done_3d.png',
+              width: 118,
+              height: 52,
+              fit: BoxFit.contain,
+            ),
           ),
         ],
       ),
@@ -963,49 +829,6 @@ class _ClayLetterAdventurePainter extends CustomPainter {
 
     // Paint Dashed guide
     textPainterDash.paint(canvas, offset);
-
-    // 2. Starting Green Circular Node "1" at the top peak
-    final startNodeOffset = Offset(size.width * 0.5, offset.dy + 8);
-    final nodeBgPaint = Paint()
-      ..color = const Color(0xFF22C55E)
-      ..style = PaintingStyle.fill;
-    final nodeBorderPaint = Paint()
-      ..color = Colors.white
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5;
-
-    // Node shadow
-    canvas.drawCircle(startNodeOffset + const Offset(0, 2), 15, Paint()..color = Colors.black26);
-    canvas.drawCircle(startNodeOffset, 15, nodeBgPaint);
-    canvas.drawCircle(startNodeOffset, 15, nodeBorderPaint);
-
-    final numPainter = TextPainter(
-      text: const TextSpan(
-        text: '1',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 16,
-          fontWeight: FontWeight.w900,
-          fontFamily: 'Fredoka',
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    numPainter.paint(
-      canvas,
-      startNodeOffset - Offset(numPainter.width / 2, numPainter.height / 2),
-    );
-
-    // 3. Finish Red Flag 🚩 at the bottom
-    final flagOffset = Offset(offset.dx + 18, offset.dy + textPainterRoad.height - 24);
-    final flagPainter = TextPainter(
-      text: const TextSpan(
-        text: '🚩',
-        style: TextStyle(fontSize: 24),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    flagPainter.paint(canvas, flagOffset);
   }
 
   @override

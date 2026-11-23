@@ -436,37 +436,38 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: Row(
                   children: [
-                    // Purple 3D Round Back Button
+                    // Red 3D Round Close Button (Screen 04 Quiz Arena)
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
-                      child: Container(
+                      child: Image.asset(
+                        'assets/images/kids_clay/btn_close_red_3d.png',
                         width: 44,
                         height: 44,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0xFFC084FC), Color(0xFFA855F7)],
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: const LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFFFF5252), Color(0xFFD32F2F)],
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFB71C1C).withOpacity(0.5),
+                                offset: const Offset(0, 3),
+                                blurRadius: 0,
+                              ),
+                            ],
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF7E22CE).withOpacity(0.5),
-                              offset: const Offset(0, 3),
-                              blurRadius: 0,
-                            ),
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                          border: Border.all(color: Colors.white, width: 2),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                          color: Colors.white,
+                          child: const Icon(
+                            Icons.close_rounded,
+                            size: 20,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
@@ -720,41 +721,39 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Blue 3D Speaker Button
+              // 3D Speaker Button
               GestureDetector(
                 onTap: () => _playAudio(_getTargetSpokenText(currentEx)),
-                child: Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFF60A5FA),
-                        Color(0xFF2563EB),
+                child: Image.asset(
+                  'assets/images/kids_clay/btn_speaker_orange_3d.png',
+                  width: 64,
+                  height: 64,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Container(
+                    width: 60,
+                    height: 60,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFFFFA726), Color(0xFFF57C00)],
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFE65100).withOpacity(0.5),
+                          offset: const Offset(0, 4),
+                          blurRadius: 0,
+                        ),
                       ],
+                      border: Border.all(color: Colors.white, width: 2),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF1D4ED8).withOpacity(0.5),
-                        offset: const Offset(0, 4),
-                        blurRadius: 0,
+                    child: Center(
+                      child: Icon(
+                        _isSpeakingTts ? Icons.volume_up_rounded : Icons.volume_down_rounded,
+                        size: 32,
+                        color: Colors.white,
                       ),
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                    border: Border.all(color: Colors.white, width: 2),
-                  ),
-                  child: Center(
-                    child: Icon(
-                      _isSpeakingTts ? Icons.volume_up_rounded : Icons.volume_down_rounded,
-                      size: 32,
-                      color: Colors.white,
                     ),
                   ),
                 ),
@@ -838,7 +837,16 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
     }
   }
 
-  // 1. Listening Mechanic: 2x2 Claymorphism Cards
+  String? _get3DCardAsset(String opt) {
+    final lower = opt.toLowerCase().trim();
+    if (lower == 'apple') return 'assets/images/kids_clay/card_apple_3d.png';
+    if (lower == 'banana') return 'assets/images/kids_clay/card_banana_3d.png';
+    if (lower == 'cat') return 'assets/images/kids_clay/card_cat_3d.png';
+    if (lower == 'car') return 'assets/images/kids_clay/card_car_3d.png';
+    return null;
+  }
+
+  // 1. Listening Mechanic: 2x2 Cushioned 3D Clay Cards
   Widget _buildListeningMechanic(ExerciseModel ex) {
     List<String> options = [];
     try {
@@ -864,15 +872,17 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
       itemCount: min(options.length, 4),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-        childAspectRatio: 1.35,
+        mainAxisSpacing: 12,
+        crossAxisSpacing: 12,
+        childAspectRatio: 1.12,
       ),
       itemBuilder: (context, idx) {
         final opt = options[idx];
         final isSelected = _selectedOption == opt;
         final color = cardBorderColors[idx % cardBorderColors.length];
         final isHint = _hearts <= 1 && opt.trim().toLowerCase() == ex.correctAnswer.trim().toLowerCase();
+        final card3dAsset = _get3DCardAsset(opt);
+        final phonicsAsset = card3dAsset == null ? _getPhonicsItemAsset(opt) : null;
 
         return TactilePress(
           onTap: () {
@@ -881,95 +891,140 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 200),
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
               color: isSelected
-                  ? color.withOpacity(0.15)
+                  ? color.withOpacity(0.12)
                   : (isHint ? const Color(0xFFFEF3C7) : const Color(0xFFFFF8EC)),
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: isSelected
                     ? color
                     : (isHint ? const Color(0xFFFFB800) : const Color(0xFFFFE0B2)),
-                width: isSelected || isHint ? 2.5 : 1.5,
+                width: isSelected || isHint ? 3.0 : 2.0,
               ),
               boxShadow: [
                 BoxShadow(
                   color: isHint
-                      ? const Color(0xFFFFB800).withOpacity(0.35)
+                      ? const Color(0xFFFFB800).withOpacity(0.4)
                       : (isSelected
-                          ? color.withOpacity(0.25)
-                          : Colors.black.withOpacity(0.04)),
+                          ? color.withOpacity(0.3)
+                          : const Color(0xFF8D5A30).withOpacity(0.08)),
                   blurRadius: isHint ? 12 : 8,
                   offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Stack(
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isSelected ? color : const Color(0xFFF1F5F9),
-                      ),
-                      child: Center(
-                        child: Text(
-                          letters[idx],
-                          style: GoogleFonts.fredoka(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
-                            color: isSelected ? Colors.white : const Color(0xFF475569),
-                          ),
+                // Top Letter Badge
+                Positioned(
+                  top: 2,
+                  left: 2,
+                  child: Container(
+                    width: 24,
+                    height: 24,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: isSelected ? color : const Color(0xFFE2E8F0),
+                    ),
+                    child: Center(
+                      child: Text(
+                        letters[idx],
+                        style: GoogleFonts.fredoka(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: isSelected ? Colors.white : const Color(0xFF475569),
                         ),
                       ),
                     ),
-                    if (isSelected)
-                      Icon(Icons.check_circle_rounded, size: 20, color: color),
-                  ],
+                  ),
                 ),
-                Center(
+
+                // Selected Checkmark
+                if (isSelected)
+                  Positioned(
+                    top: 2,
+                    right: 2,
+                    child: Icon(Icons.check_circle_rounded, size: 22, color: color),
+                  ),
+
+                // Center Content: 3D Render or Phonics Image or Big Letter
+                Positioned.fill(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 8.0, bottom: 22.0),
+                    child: Center(
+                      child: card3dAsset != null
+                          ? Image.asset(
+                              card3dAsset,
+                              fit: BoxFit.contain,
+                            )
+                          : (phonicsAsset != null
+                              ? Image.asset(
+                                  phonicsAsset,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => Text(
+                                    opt,
+                                    style: GoogleFonts.fredoka(
+                                      fontSize: opt.length == 1 ? 32 : 18,
+                                      fontWeight: FontWeight.w700,
+                                      color: isSelected ? color : const Color(0xFF1E293B),
+                                    ),
+                                  ),
+                                )
+                              : Text(
+                                  opt,
+                                  style: GoogleFonts.fredoka(
+                                    fontSize: opt.length == 1 ? 34 : 18,
+                                    fontWeight: FontWeight.w700,
+                                    color: isSelected ? color : const Color(0xFF1E293B),
+                                  ),
+                                )),
+                    ),
+                  ),
+                ),
+
+                // Bottom Word Label
+                Positioned(
+                  bottom: 2,
+                  left: 0,
+                  right: 0,
                   child: Text(
                     opt,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: GoogleFonts.fredoka(
-                      fontSize: opt.length == 1 ? 30 : 18,
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
                       color: isSelected ? color : const Color(0xFF1E293B),
                     ),
                   ),
                 ),
-                if (opt.length > 1)
-                  Text(
-                    '/${opt.toLowerCase()}/',
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF64748B),
-                    ),
-                  )
-                else
-                  Center(
-                    child: Text(
-                      'Letter $opt',
-                      style: GoogleFonts.fredoka(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: isSelected ? color : const Color(0xFF64748B),
-                      ),
-                    ),
-                  ),
               ],
             ),
           ),
         );
       },
     );
+  }
+
+  String? _getPhonicsItemAsset(String opt) {
+    final lower = opt.toLowerCase().trim();
+    // Check known words list
+    const knownWords = [
+      'apple', 'bear', 'ball', 'cat', 'car', 'dog', 'duck', 'elephant', 'egg',
+      'fish', 'frog', 'goat', 'gift', 'hat', 'horse', 'house', 'igloo', 'jam',
+      'jet', 'kangaroo', 'key', 'kite', 'lion', 'monkey', 'moon', 'nest', 'nut',
+      'octopus', 'ostrich', 'panda', 'peach', 'queen', 'quilt', 'rabbit', 'robot',
+      'sun', 'seal', 'tiger', 'tent', 'turtle', 'umbrella', 'van', 'violin',
+      'watch', 'xylophone', 'yo-yo', 'zebra', 'fan', 'pan', 'can', 'bag', 'cap',
+      'map', 'bat', 'rat', 'bed', 'pig', 'cup', 'sub'
+    ];
+    if (knownWords.contains(lower)) {
+      return 'assets/phonics/items/$lower.png';
+    }
+    return null;
   }
 
   // 2. Speaking Mechanic: Mic Recording & Score Match

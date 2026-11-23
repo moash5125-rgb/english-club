@@ -72,6 +72,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/kids_clay/
     - assets/avatars/
     - assets/phonics/
     - assets/phonics/items/

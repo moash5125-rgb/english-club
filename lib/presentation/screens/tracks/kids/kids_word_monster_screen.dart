@@ -133,33 +133,47 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
               children: [
                 GestureDetector(
                   onTap: () => Navigator.of(context).pop(),
-                  child: Container(
+                  child: Image.asset(
+                    'assets/images/kids_clay/btn_close_red_3d.png',
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.1),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.close_rounded, color: KidsClayTheme.textCocoaDark),
                     ),
-                    child: const Icon(Icons.close_rounded, color: KidsClayTheme.textCocoaDark),
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
                   decoration: BoxDecoration(
                     color: KidsClayTheme.cardWarmCream,
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.circular(19),
                     border: Border.all(color: KidsClayTheme.treasureGold, width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB300).withValues(alpha: 0.25),
+                        blurRadius: 6,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
                   ),
                   child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text('⭐', style: TextStyle(fontSize: 16)),
+                      Image.asset(
+                        'assets/images/kids_clay/stars_hud_pill_3d.png',
+                        width: 22,
+                        height: 22,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Text('⭐', style: TextStyle(fontSize: 16)),
+                      ),
                       const SizedBox(width: 6),
                       Text(
                         '$_stars',
@@ -174,144 +188,136 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
                 ),
                 GestureDetector(
                   onTap: _speakCurrentPuzzle,
-                  child: Container(
+                  child: Image.asset(
+                    'assets/images/kids_clay/btn_audio_blue_3d.png',
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(
-                      color: KidsClayTheme.audioBlue,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: KidsClayTheme.audioBlueLip.withValues(alpha: 0.4),
-                          blurRadius: 6,
-                          offset: const Offset(0, 3),
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => Container(
+                      width: 44,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: KidsClayTheme.audioBlue,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(Icons.volume_up_rounded, color: Colors.white),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          // 2. Centerpiece: Furry 3D Blue Monster (Screen 06)
+          Expanded(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const SizedBox(height: 10),
+                  AnimatedBuilder(
+                    animation: _monsterAnim,
+                    builder: (context, child) {
+                      final bounce = _monsterAnim.value * 8.0;
+                      return Transform.translate(
+                        offset: Offset(0, -bounce),
+                        child: child,
+                      );
+                    },
+                    child: Stack(
+                      alignment: Alignment.center,
+                      clipBehavior: Clip.none,
+                      children: [
+                        // Furry 3D Blue Monster Render
+                        Image.asset(
+                          'assets/images/kids_clay/blue_monster_3d.png',
+                          width: 150,
+                          height: 150,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 130,
+                            height: 130,
+                            decoration: const BoxDecoration(
+                              color: Color(0xFF38BDF8),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Center(child: Text('👾', style: TextStyle(fontSize: 48))),
+                          ),
+                        ),
+
+                        // Monster Holding Picture Badge
+                        Positioned(
+                          bottom: -12,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: KidsClayTheme.cardBorder, width: 2),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.12),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Text(
+                              puzzle['emoji'] as String,
+                              style: const TextStyle(fontSize: 28),
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.volume_up_rounded, color: Colors.white),
                   ),
-                ),
-              ],
-            ),
-          ),
+                  const SizedBox(height: 32),
 
-          // 2. Centerpiece: Furry Blue Monster
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                AnimatedBuilder(
-                  animation: _monsterAnim,
-                  builder: (context, child) {
-                    final bounce = _monsterAnim.value * 8.0;
-                    return Transform.translate(
-                      offset: Offset(0, -bounce),
-                      child: child,
-                    );
-                  },
-                  child: Stack(
+                  // 3. Wooden Letter Tray: C - A - [ ? ] (Screen 06)
+                  Stack(
                     alignment: Alignment.center,
-                    clipBehavior: Clip.none,
                     children: [
-                      // Monster Body (Fluffy Blue Round Creature)
-                      Container(
-                        width: 130,
-                        height: 130,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF38BDF8),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 3.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF0284C7).withValues(alpha: 0.35),
-                              blurRadius: 18,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            // Monster Eyes
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _buildEye(),
-                                const SizedBox(width: 8),
-                                _buildEye(),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            // Monster Mouth
-                            Text(
-                              _isSuccess ? '😋' : '😮',
-                              style: const TextStyle(fontSize: 28),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Monster Holding Picture Badge
-                      Positioned(
-                        bottom: -16,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      // Wooden Tray 3D Background
+                      Image.asset(
+                        'assets/images/kids_clay/wooden_tray_3d.png',
+                        width: 280,
+                        height: 90,
+                        fit: BoxFit.fill,
+                        errorBuilder: (_, __, ___) => Container(
+                          width: 260,
+                          height: 80,
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: KidsClayTheme.cardBorder, width: 2),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
-                                blurRadius: 6,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Text(
-                            puzzle['emoji'] as String,
-                            style: const TextStyle(fontSize: 28),
+                            color: const Color(0xFFD7CCC8),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(color: const Color(0xFF8D6E63), width: 3),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 36),
 
-                // 3. Wooden Letter Tray: C - A - [ ? ]
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFD7CCC8),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: const Color(0xFF8D6E63), width: 3),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                        offset: const Offset(0, 4),
+                      // Floating Letter Tiles on Tray
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _buildLetterTile(puzzle['slot1'] as String),
+                          const SizedBox(width: 12),
+                          _buildLetterTile(puzzle['slot2'] as String),
+                          const SizedBox(width: 12),
+                          _buildSlotTile(
+                            _selectedLetter ?? '?',
+                            isFilled: _selectedLetter != null,
+                          ),
+                        ],
                       ),
                     ],
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildLetterTile(puzzle['slot1'] as String),
-                      const SizedBox(width: 10),
-                      _buildLetterTile(puzzle['slot2'] as String),
-                      const SizedBox(width: 10),
-                      _buildSlotTile(
-                        _selectedLetter ?? '?',
-                        isFilled: _selectedLetter != null,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+                  const SizedBox(height: 16),
+                ],
+              ),
             ),
           ),
 
-          // 4. Bouncy Colorful Letter Options Tray
+          // 4. Bouncy Colorful Letter Candies Tray (Screen 06)
           Container(
             padding: const EdgeInsets.all(20),
             decoration: const BoxDecoration(
@@ -322,16 +328,24 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (_isSuccess)
-                  Clay3DButton.primary(
-                    text: _currentIndex < _puzzles.length - 1 ? 'NEXT MONSTER →' : 'YOU WON! 🌟',
-                    width: double.infinity,
-                    height: 56,
-                    fontSize: 18,
+                  GestureDetector(
                     onTap: _nextPuzzle,
+                    child: Image.asset(
+                      'assets/images/kids_clay/btn_next_green_3d.png',
+                      height: 56,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => Clay3DButton.primary(
+                        text: _currentIndex < _puzzles.length - 1 ? 'NEXT MONSTER →' : 'YOU WON! 🌟',
+                        width: double.infinity,
+                        height: 56,
+                        fontSize: 18,
+                        onTap: _nextPuzzle,
+                      ),
+                    ),
                   )
                 else ...[
                   Text(
-                    'Tap the missing letter to feed the monster!',
+                    'Tap the candy letter to feed the monster!',
                     style: GoogleFonts.fredoka(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -344,32 +358,7 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
                     children: (puzzle['options'] as List<String>).map((opt) {
                       return GestureDetector(
                         onTap: () => _onLetterTapped(opt),
-                        child: Container(
-                          width: 52,
-                          height: 52,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEC4899),
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2.5),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFBE185D).withValues(alpha: 0.4),
-                                blurRadius: 6,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: Center(
-                            child: Text(
-                              opt,
-                              style: GoogleFonts.fredoka(
-                                fontSize: 24,
-                                fontWeight: FontWeight.w700,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ),
+                        child: _buildCandyLetterTile(opt),
                       );
                     }).toList(),
                   ),
@@ -382,21 +371,68 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
     );
   }
 
-  Widget _buildEye() {
+  Widget _buildCandyLetterTile(String letter) {
+    final lower = letter.toLowerCase();
+    const candyAssets = ['b', 'm', 'p', 's', 't'];
+    if (candyAssets.contains(lower)) {
+      return Image.asset(
+        'assets/images/kids_clay/candy_letter_${lower}_3d.png',
+        width: 54,
+        height: 54,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => _buildFallbackCandyCap(letter),
+      );
+    }
+    return _buildFallbackCandyCap(letter);
+  }
+
+  Widget _buildFallbackCandyCap(String letter) {
+    const candyColors = [
+      Color(0xFFEC4899),
+      Color(0xFF8B5CF6),
+      Color(0xFF06B6D4),
+      Color(0xFF10B981),
+      Color(0xFFF59E0B),
+    ];
+    final color = candyColors[letter.codeUnitAt(0) % candyColors.length];
+
     return Container(
-      width: 24,
-      height: 24,
-      decoration: const BoxDecoration(
-        color: Colors.white,
+      width: 52,
+      height: 52,
+      decoration: BoxDecoration(
+        color: color,
         shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            color.withValues(alpha: 0.8),
+            color,
+          ],
+        ),
+        border: Border.all(color: Colors.white, width: 2.5),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.45),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Center(
-        child: Container(
-          width: 10,
-          height: 10,
-          decoration: const BoxDecoration(
-            color: Color(0xFF0F172A),
-            shape: BoxShape.circle,
+        child: Text(
+          letter,
+          style: GoogleFonts.fredoka(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
+            shadows: [
+              Shadow(
+                color: Colors.black.withValues(alpha: 0.25),
+                offset: const Offset(0, 1.5),
+                blurRadius: 2,
+              ),
+            ],
           ),
         ),
       ),
