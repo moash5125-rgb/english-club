@@ -10,16 +10,17 @@ import '../../../providers/app_providers.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
 import '../../../widgets/kids_clay/clay_card.dart';
 import '../../../widgets/kids_clay/kids_sky_scaffold.dart';
-import '../../../widgets/kids_clay/leo_mascot_widget.dart';
 import 'kids_exercise_screen.dart';
 import 'kids_matching_game_screen.dart';
 import 'kids_phonics_video_screen.dart';
 import 'kids_speaking_quest_screen.dart';
+import 'kids_word_monster_screen.dart';
 import 'letter_tracing_sketch_screen.dart';
 
-/// Level Skills Hub (Screen 02)
-/// Refactored 3D Claymorphic Hub featuring Hero Progress Ring with Leo,
-/// 2x2 Grid of Tactile 3D Skill Cards, and full-width "PLAY NEXT" CTA.
+/// Level Skills Hub (Screen 01 Master Implementation)
+/// Seamless 3D Claymorphic Level Hub featuring Curriculum Quests,
+/// Embedded Level Games (Word Monster, Match Cards, TV, Tracing),
+/// and zero cutouts or emojis.
 class KidsLevelSkillsScreen extends ConsumerStatefulWidget {
   final LevelModel level;
 
@@ -104,35 +105,34 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
   }
 
   void _playNextIncompleteSkill() {
-    if (!_isSkillCompleted('listening')) {
-      _openExercise('listening');
-    } else if (!_isSkillCompleted('speaking')) {
-      _openExercise('speaking');
-    } else if (!_isSkillCompleted('writing')) {
-      _openExercise('writing');
-    } else {
-      _openExercise('reading');
+    const skillOrder = ['listening', 'speaking', 'writing', 'reading'];
+    for (final skill in skillOrder) {
+      if (!_isSkillCompleted(skill)) {
+        _openExercise(skill);
+        return;
+      }
     }
+    _openExercise('reading');
   }
 
   @override
   Widget build(BuildContext context) {
     int completedCount = 0;
-    for (final s in ['listening', 'speaking', 'writing', 'reading']) {
-      if (_isSkillCompleted(s)) completedCount++;
-    }
+    if (_isSkillCompleted('listening')) completedCount++;
+    if (_isSkillCompleted('speaking')) completedCount++;
+    if (_isSkillCompleted('writing')) completedCount++;
+    if (_isSkillCompleted('reading')) completedCount++;
+
     final progressFraction = completedCount / 4.0;
 
     return KidsSkyScaffold(
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(KidsClayTheme.treasureGold),
-              ),
+              child: CircularProgressIndicator(color: KidsClayTheme.actionGreen),
             )
           : Column(
               children: [
-                // 1. Top Header Bar (Back Button, Level Title, Total Stars Pill)
+                // 1. Top Navigation Bar (Level Title & Star Score)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                   child: Row(
@@ -144,19 +144,20 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: const Color(0xFF9333EA),
                             shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
                             boxShadow: [
                               BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.1),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
+                                color: const Color(0xFF6B21A8).withOpacity(0.4),
+                                blurRadius: 4,
+                                offset: const Offset(0, 3),
                               ),
                             ],
                           ),
                           child: const Icon(
                             Icons.arrow_back_rounded,
-                            color: KidsClayTheme.textCocoaDark,
+                            color: Colors.white,
                             size: 22,
                           ),
                         ),
@@ -166,7 +167,7 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                           Text(
                             'Level ${widget.level.levelNumber}',
                             style: GoogleFonts.fredoka(
-                              fontSize: 12,
+                              fontSize: 14,
                               fontWeight: FontWeight.w700,
                               color: KidsClayTheme.speakingOrangeLip,
                             ),
@@ -174,7 +175,7 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                           Text(
                             widget.level.title,
                             style: GoogleFonts.fredoka(
-                              fontSize: 19,
+                              fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: KidsClayTheme.textCocoaDark,
                             ),
@@ -182,15 +183,22 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: KidsClayTheme.cardWarmCream,
+                          color: const Color(0xFFFFF8EC),
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: KidsClayTheme.treasureGold, width: 1.5),
+                          border: Border.all(color: const Color(0xFFFFD54F), width: 1.8),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF784F17).withOpacity(0.12),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
                         ),
                         child: Row(
                           children: [
-                            const Text('⭐', style: TextStyle(fontSize: 14)),
+                            const Icon(Icons.star_rounded, color: Color(0xFFFFB300), size: 18),
                             const SizedBox(width: 4),
                             Text(
                               '$completedCount/4',
@@ -208,33 +216,53 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                 ),
                 const SizedBox(height: 6),
 
-                // 2. Hero Banner: Leo Cheering beside Glowing Progress Ring
+                // 2. Hero Level Progress Card (Clean 3D Design, Zero Emojis/Mascots in Header)
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   child: ClayCard(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        LeoMascotWidget(
-                          size: 76,
-                          state: completedCount == 4
-                              ? LeoMascotState.celebrate
-                              : LeoMascotState.happy,
-                          speechBubbleText: completedCount == 4
-                              ? 'Level Mastered! 🌟'
-                              : 'Let\'s finish Level ${widget.level.levelNumber}!',
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Level ${widget.level.levelNumber} Quests',
+                                style: GoogleFonts.fredoka(
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w700,
+                                  color: KidsClayTheme.textCocoaDark,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                completedCount == 4
+                                    ? 'All Quests Mastered! 🎉'
+                                    : 'Complete all 4 quests to unlock the treasure!',
+                                style: GoogleFonts.nunito(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: const Color(0xFF64748B),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        // Circular Level Progress Ring with Mini Treasure Chest
+                        const SizedBox(width: 12),
+
+                        // Circular Progress Indicator with Chest Icon
                         Stack(
                           alignment: Alignment.center,
                           children: [
                             SizedBox(
-                              width: 68,
-                              height: 68,
+                              width: 64,
+                              height: 64,
                               child: CircularProgressIndicator(
                                 value: progressFraction,
-                                strokeWidth: 7,
+                                strokeWidth: 6.5,
                                 backgroundColor: const Color(0xFFE2E8F0),
                                 valueColor: const AlwaysStoppedAnimation<Color>(
                                   KidsClayTheme.actionGreen,
@@ -244,11 +272,15 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                             Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text('🎁', style: TextStyle(fontSize: 16)),
+                                const Icon(
+                                  Icons.card_giftcard_rounded,
+                                  color: Color(0xFFFFB300),
+                                  size: 18,
+                                ),
                                 Text(
                                   '${(progressFraction * 100).toInt()}%',
                                   style: GoogleFonts.fredoka(
-                                    fontSize: 12,
+                                    fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: KidsClayTheme.textCocoaDark,
                                   ),
@@ -261,9 +293,9 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
-                // 3. Warm Cream Sheet with 2x2 Grid of Colorful 3D Skill Cards
+                // 3. Main Quests & Embedded Level Games Container
                 Expanded(
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -272,23 +304,33 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                       color: KidsClayTheme.cardWarmCream,
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(color: KidsClayTheme.cardBorder, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF784F17).withOpacity(0.08),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
                     ),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // 2x2 Grid of Curriculum Quests
                         Expanded(
                           child: GridView.count(
                             physics: const BouncingScrollPhysics(),
                             crossAxisCount: 2,
                             crossAxisSpacing: 12,
                             mainAxisSpacing: 12,
-                            childAspectRatio: 1.15,
+                            childAspectRatio: 1.18,
                             children: [
                               // 1. Listening (Sky Blue)
                               _buildSkillCard(
                                 title: 'Listening',
                                 subtitle: 'Hear & Learn',
-                                emoji: '🎧',
-                                color: KidsClayTheme.audioBlue,
+                                icon: Icons.headphones_rounded,
+                                color: const Color(0xFF0284C7),
+                                bgColor: const Color(0xFFE0F2FE),
                                 isCompleted: _isSkillCompleted('listening'),
                                 onTap: () => _openExercise('listening'),
                               ),
@@ -296,8 +338,9 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                               _buildSkillCard(
                                 title: 'Speaking',
                                 subtitle: 'Tap & Say',
-                                emoji: '🎙️',
-                                color: KidsClayTheme.speakingOrange,
+                                icon: Icons.mic_rounded,
+                                color: const Color(0xFFEA580C),
+                                bgColor: const Color(0xFFFFEDD5),
                                 isCompleted: _isSkillCompleted('speaking'),
                                 onTap: () => _openExercise('speaking'),
                               ),
@@ -305,8 +348,9 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                               _buildSkillCard(
                                 title: 'Phonics',
                                 subtitle: 'Trace & Write',
-                                emoji: '✏️',
-                                color: KidsClayTheme.phonicsPurple,
+                                icon: Icons.create_rounded,
+                                color: const Color(0xFF9333EA),
+                                bgColor: const Color(0xFFF3E8FF),
                                 isCompleted: _isSkillCompleted('writing'),
                                 onTap: () => _openExercise('writing'),
                               ),
@@ -314,8 +358,9 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                               _buildSkillCard(
                                 title: 'Quiz Quest',
                                 subtitle: 'Win Stars',
-                                emoji: '⭐',
-                                color: KidsClayTheme.actionGreen,
+                                icon: Icons.auto_awesome_rounded,
+                                color: const Color(0xFF16A34A),
+                                bgColor: const Color(0xFFDCFCE7),
                                 isCompleted: _isSkillCompleted('reading'),
                                 onTap: () => _openExercise('reading'),
                               ),
@@ -323,96 +368,113 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
                           ),
                         ),
 
-                        // Quick Phonics TV / Games Button Row
+                        // Section Title: Level Games & Challenges
                         Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6.0),
+                          padding: const EdgeInsets.only(top: 8.0, bottom: 6.0),
                           child: Row(
                             children: [
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => KidsPhonicsVideoScreen(level: widget.level),
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        const Text('📺', style: TextStyle(fontSize: 16)),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          'Phonics TV',
-                                          style: GoogleFonts.fredoka(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: KidsClayTheme.textCocoaDark,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                              const Icon(
+                                Icons.sports_esports_rounded,
+                                color: Color(0xFF0284C7),
+                                size: 16,
                               ),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: GestureDetector(
-                                  onTap: () {
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => KidsMatchingGameScreen(level: widget.level),
-                                      ),
-                                    );
-                                  },
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: const Color(0xFFE2E8F0)),
-                                    ),
-                                    child: Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
-                                      children: [
-                                        const Text('🃏', style: TextStyle(fontSize: 16)),
-                                        const SizedBox(width: 6),
-                                        Text(
-                                          'Match Cards',
-                                          style: GoogleFonts.fredoka(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: KidsClayTheme.textCocoaDark,
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                              const SizedBox(width: 6),
+                              Text(
+                                'Level ${widget.level.levelNumber} Games & Challenges',
+                                style: GoogleFonts.fredoka(
+                                  fontSize: 12.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: KidsClayTheme.textCocoaDark,
                                 ),
                               ),
                             ],
                           ),
+                        ),
+
+                        // Embedded Level Games Dock (Word Monster, Match Cards, TV, Tracing)
+                        Row(
+                          children: [
+                            // Game 1: Word Monster
+                            Expanded(
+                              child: _buildMiniGamePill(
+                                label: 'Monster',
+                                icon: Icons.cruelty_free_rounded,
+                                color: const Color(0xFF0284C7),
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => const KidsWordMonsterScreen(),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+
+                            // Game 2: Match Cards
+                            Expanded(
+                              child: _buildMiniGamePill(
+                                label: 'Match',
+                                icon: Icons.grid_view_rounded,
+                                color: const Color(0xFF16A34A),
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => KidsMatchingGameScreen(level: widget.level),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+
+                            // Game 3: Phonics TV
+                            Expanded(
+                              child: _buildMiniGamePill(
+                                label: 'Watch TV',
+                                icon: Icons.play_circle_rounded,
+                                color: const Color(0xFF9333EA),
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => KidsPhonicsVideoScreen(level: widget.level),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+
+                            // Game 4: Trace
+                            Expanded(
+                              child: _buildMiniGamePill(
+                                label: 'Trace',
+                                icon: Icons.gesture_rounded,
+                                color: const Color(0xFFEA580C),
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => LetterTracingSketchScreen(level: widget.level),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
                   ),
                 ),
 
-                // 4. Bottom Primary CTA: Full-Width Chunky Green 3D "PLAY NEXT"
+                // 4. Bottom Primary CTA: Full-Width Spongy Green 3D "PLAY NEXT"
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 14.0),
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
                   child: Clay3DButton.primary(
                     text: completedCount == 4 ? 'REVIEW LEVEL 🌟' : 'PLAY NEXT ▶',
                     width: double.infinity,
-                    height: 56,
-                    fontSize: 18,
+                    height: 54,
+                    fontSize: 17,
                     onTap: _playNextIncompleteSkill,
                   ),
                 ),
@@ -421,11 +483,56 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
     );
   }
 
+  Widget _buildMiniGamePill({
+    required String label,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.03),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: 20),
+            const SizedBox(height: 2),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                label,
+                style: GoogleFonts.fredoka(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: KidsClayTheme.textCocoaDark,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildSkillCard({
     required String title,
     required String subtitle,
-    required String emoji,
+    required IconData icon,
     required Color color,
+    required Color bgColor,
     required bool isCompleted,
     required VoidCallback onTap,
   }) {
@@ -442,7 +549,9 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.04),
+              color: isCompleted
+                  ? KidsClayTheme.actionGreen.withOpacity(0.15)
+                  : Colors.black.withOpacity(0.04),
               blurRadius: 6,
               offset: const Offset(0, 3),
             ),
@@ -455,39 +564,75 @@ class _KidsLevelSkillsScreenState extends ConsumerState<KidsLevelSkillsScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(emoji, style: const TextStyle(fontSize: 26)),
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, color: color, size: 22),
+                ),
                 if (isCompleted)
                   const Icon(
                     Icons.check_circle_rounded,
                     color: KidsClayTheme.actionGreen,
-                    size: 18,
+                    size: 20,
                   )
                 else
                   Icon(
                     Icons.play_circle_fill_rounded,
                     color: color,
-                    size: 18,
+                    size: 20,
                   ),
               ],
             ),
             const SizedBox(height: 6),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.fredoka(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-                color: KidsClayTheme.textCocoaDark,
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                title,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.fredoka(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: KidsClayTheme.textCocoaDark,
+                ),
               ),
             ),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF64748B),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: GoogleFonts.nunito(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF64748B),
+                ),
               ),
+            ),
+            const SizedBox(height: 4),
+            // 3-Star Rating Row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.star_rounded,
+                  size: 14,
+                  color: isCompleted ? const Color(0xFFFFB300) : const Color(0xFFCBD5E1),
+                ),
+                Icon(
+                  Icons.star_rounded,
+                  size: 14,
+                  color: isCompleted ? const Color(0xFFFFB300) : const Color(0xFFCBD5E1),
+                ),
+                Icon(
+                  Icons.star_rounded,
+                  size: 14,
+                  color: isCompleted ? const Color(0xFFFFB300) : const Color(0xFFCBD5E1),
+                ),
+              ],
             ),
           ],
         ),

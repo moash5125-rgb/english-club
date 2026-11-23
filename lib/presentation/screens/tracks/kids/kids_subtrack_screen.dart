@@ -7,7 +7,6 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/widgets/tactile_press.dart';
 import '../../../providers/app_providers.dart';
 import '../../../widgets/sponge_staggered_entrance.dart';
-import '../../../widgets/leo_mascot_guide.dart';
 import 'kids_map_screen.dart';
 
 class KidsSubTrackScreen extends ConsumerStatefulWidget {
@@ -20,7 +19,6 @@ class KidsSubTrackScreen extends ConsumerStatefulWidget {
 class _KidsSubTrackScreenState extends ConsumerState<KidsSubTrackScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animController;
-  bool _showLeoGuide = true;
 
   void _navigateToMap() {
     Navigator.of(context).push(
@@ -288,18 +286,13 @@ class _KidsSubTrackScreenState extends ConsumerState<KidsSubTrackScreen>
                         SpongeStaggeredEntrance(
                           index: 0,
                           direction: AxisDirection.down,
-                          child: LeoPulseHighlight(
-                            isHighlightActive: _showLeoGuide,
-                            child: TactilePress(
-                              onTap: () {
-                                try {
-                                  HapticFeedback.selectionClick();
-                                } catch (_) {}
-                                if (_showLeoGuide) {
-                                  setState(() => _showLeoGuide = false);
-                                }
-                                _navigateToMap();
-                              },
+                          child: TactilePress(
+                            onTap: () {
+                              try {
+                                HapticFeedback.selectionClick();
+                              } catch (_) {}
+                              _navigateToMap();
+                            },
                             child: Container(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(28),
@@ -527,7 +520,6 @@ class _KidsSubTrackScreenState extends ConsumerState<KidsSubTrackScreen>
                           ),
                         ),
                       ),
-                    ),
 
                         const SizedBox(height: 18),
 
@@ -633,32 +625,6 @@ class _KidsSubTrackScreenState extends ConsumerState<KidsSubTrackScreen>
             ),
           ),
 
-          // Leo Mascot Guide Overlay
-          if (_showLeoGuide)
-            Positioned(
-              bottom: 24,
-              right: 14,
-              child: LeoMascotOverlay(
-                message: "Welcome Explorer! ✨ Tap Early Learners (Ages 3-6) to open the magic island!",
-                actionLabel: "Let's Go! 🚀",
-                onDismiss: () => setState(() => _showLeoGuide = false),
-                onAction: () {
-                  setState(() => _showLeoGuide = false);
-                  _navigateToMap();
-                },
-              ),
-            )
-          else
-            Positioned(
-              bottom: 24,
-              right: 18,
-              child: LeoBuddyButton(
-                onTap: () {
-                  setState(() => _showLeoGuide = true);
-                },
-                hasUnread: false,
-              ),
-            ),
         ],
       ),
     );

@@ -13,7 +13,6 @@ import '../admin/admin_dashboard_screen.dart';
 import '../tracks/kids/kids_subtrack_screen.dart';
 import '../tracks/youth/youth_map_screen.dart';
 import '../../widgets/sponge_staggered_entrance.dart';
-import '../../widgets/leo_mascot_guide.dart';
 
 class MainHubScreen extends ConsumerStatefulWidget {
   const MainHubScreen({super.key});
@@ -24,7 +23,6 @@ class MainHubScreen extends ConsumerStatefulWidget {
 
 class _MainHubScreenState extends ConsumerState<MainHubScreen> {
   int _activeTabIndex = 0;
-  bool _showLeoGuide = true;
 
   void _navigateToKids() {
     Navigator.of(context).push(
@@ -102,32 +100,6 @@ class _MainHubScreenState extends ConsumerState<MainHubScreen> {
             ),
           ),
 
-          // Cloud Guidance Overlay
-          if (_showLeoGuide && _activeTabIndex == 0)
-            Positioned(
-              bottom: 84,
-              right: 14,
-              child: LeoMascotOverlay(
-                message: "Ready for adventure? ✨ Tap Kids Track to explore phonics islands!",
-                actionLabel: "Let's Go! 🚀",
-                onDismiss: () => setState(() => _showLeoGuide = false),
-                onAction: () {
-                  setState(() => _showLeoGuide = false);
-                  _navigateToKids();
-                },
-              ),
-            )
-          else if (_activeTabIndex == 0)
-            Positioned(
-              bottom: 84,
-              right: 18,
-              child: LeoBuddyButton(
-                onTap: () {
-                  setState(() => _showLeoGuide = true);
-                },
-                hasUnread: false,
-              ),
-            ),
         ],
       ),
     );
@@ -163,20 +135,14 @@ class _MainHubScreenState extends ConsumerState<MainHubScreen> {
           child: SpongeStaggeredEntrance(
             index: 0,
             direction: AxisDirection.down,
-            child: LeoPulseHighlight(
-              isHighlightActive: _showLeoGuide,
-              child: _HubTrackCard(
-                imagePath: 'assets/images/card_kids.png',
-                fallbackTitle: 'Kids Realm',
-                fallbackGradient: const [Color(0xFF0D1B6B), Color(0xFF050C3F)],
-                isKidsCard: true,
-                onTap: () {
-                  if (_showLeoGuide) {
-                    setState(() => _showLeoGuide = false);
-                  }
-                  _navigateToKids();
-                },
-              ),
+            child: _HubTrackCard(
+              imagePath: 'assets/images/card_kids.png',
+              fallbackTitle: 'Kids Realm',
+              fallbackGradient: const [Color(0xFF0D1B6B), Color(0xFF050C3F)],
+              isKidsCard: true,
+              onTap: () {
+                _navigateToKids();
+              },
             ),
           ),
         ),

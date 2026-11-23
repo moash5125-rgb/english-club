@@ -10,7 +10,6 @@ import '../../../../data/models/level_model.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
 import '../../../widgets/kids_clay/clay_card.dart';
 import '../../../widgets/kids_clay/kids_sky_scaffold.dart';
-import '../../../widgets/kids_clay/leo_mascot_widget.dart';
 import '../../../widgets/kids_clay/rocket_progress_bar.dart';
 
 /// Interactive Speaking Quest - "Tap & Say" (Screen 03)
@@ -218,16 +217,38 @@ class _KidsSpeakingQuestScreenState extends ConsumerState<KidsSpeakingQuestScree
           ),
           const SizedBox(height: 10),
 
-          // Speaking Prompt with Leo Mascot
+          // Clean 3D Audio Instruction Banner (Screen 06 Master Style)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0),
-            child: LeoMascotWidget(
-              size: 84,
-              state: _hasSpokenCorrectly
-                  ? LeoMascotState.celebrate
-                  : (_isListening ? LeoMascotState.listening : LeoMascotState.idle),
-              speechBubbleText: 'Say the word clearly!',
-              highlightedWord: 'Say',
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFFD54F), width: 1.8),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF784F17).withOpacity(0.08),
+                    blurRadius: 6,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.mic_rounded, color: Color(0xFFEA580C), size: 22),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Listen, then Tap & Say the word!',
+                    style: GoogleFonts.fredoka(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF5A3515),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 16),

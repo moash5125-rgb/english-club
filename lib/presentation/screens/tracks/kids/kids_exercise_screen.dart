@@ -13,7 +13,6 @@ import '../../../../data/repositories/progress_repository.dart';
 import '../../../providers/app_providers.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
 import '../../../widgets/kids_clay/rocket_progress_bar.dart';
-import '../../../widgets/kids_clay/rive_mascot_widget.dart';
 import '../../../widgets/kids_level_milestone_celebration_dialog.dart';
 import '../../../widgets/living_kids_background.dart';
 
@@ -542,19 +541,25 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 1. Live Animated Fox Mascot from Rive (Screen 09)
-          RiveMascotWidget.fox(
-            width: 82,
-            height: 82,
-            fallback: Container(
-              width: 70,
-              height: 70,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFFE0B2),
-                shape: BoxShape.circle,
+          // 1. Audio / Prompt Icon Pill
+          Container(
+            width: 46,
+            height: 46,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFFFFB74D), Color(0xFFFF9800)],
               ),
-              child: const Icon(Icons.face_rounded, size: 44, color: Color(0xFFE65100)),
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFE65100).withOpacity(0.3),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
+            child: const Icon(Icons.psychology_alt_rounded, color: Colors.white, size: 26),
           ),
           const SizedBox(width: 12),
 

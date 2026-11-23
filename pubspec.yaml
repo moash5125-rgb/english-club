@@ -48,6 +48,7 @@ dependencies:
   flutter_tts: ^4.2.3
   speech_to_text: ^7.3.0
   rive: ^0.13.20
+  flutter_animate: ^4.5.2
 
 dev_dependencies:
   flutter_test:

@@ -363,17 +363,6 @@ class _KidsWordMonsterScreenState extends State<KidsWordMonsterScreen>
   }
 
   Widget _buildCandyLetterTile(String letter) {
-    final lower = letter.toLowerCase();
-    const candyAssets = ['b', 'm', 'p', 's', 't'];
-    if (candyAssets.contains(lower)) {
-      return Image.asset(
-        'assets/images/kids_clay/candy_letter_${lower}_3d.png',
-        width: 54,
-        height: 54,
-        fit: BoxFit.contain,
-        errorBuilder: (_, __, ___) => _buildFallbackCandyCap(letter),
-      );
-    }
     return _buildFallbackCandyCap(letter);
   }
 

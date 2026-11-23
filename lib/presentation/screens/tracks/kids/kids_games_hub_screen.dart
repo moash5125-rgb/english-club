@@ -7,7 +7,6 @@ import '../../../../core/theme/kids_clay_theme.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
 import '../../../widgets/kids_clay/kids_sky_scaffold.dart';
-import '../../../widgets/kids_clay/leo_mascot_widget.dart';
 import 'kids_bubble_pop_screen.dart';
 import 'kids_coloring_game_screen.dart';
 import 'kids_matching_game_screen.dart';
@@ -105,41 +104,43 @@ class KidsGamesHubScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
 
-          // 2. Mascot Header Banner: Leo with "Pick a Game!"
+          // 2. Clean 3D Header Banner: "Pick a Game!" (Screen 02 Master Style)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Row(
-              children: [
-                const LeoMascotWidget(
-                  size: 64,
-                  state: LeoMascotState.happy,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFFFF7ED), Color(0xFFFFEDD5)],
                 ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFEDD5),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFFED7AA), width: 1.5),
-                    ),
-                    child: Row(
-                      children: [
-                        const Text('🕹️', style: TextStyle(fontSize: 18)),
-                        const SizedBox(width: 8),
-                        Text(
-                          'Pick an Adventure Game! ✨',
-                          style: GoogleFonts.fredoka(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFFC2410C),
-                          ),
-                        ),
-                      ],
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFFED7AA), width: 1.8),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFC2410C).withOpacity(0.08),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.sports_esports_rounded,
+                    color: Color(0xFFEA580C),
+                    size: 24,
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Pick an Adventure Game! ✨',
+                    style: GoogleFonts.fredoka(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFFC2410C),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 12),

@@ -140,14 +140,12 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildBottomNavTab(
-                assetPath: 'assets/images/kids_clay/nav_map_3d.png',
                 icon: Icons.map_rounded,
                 label: 'Map',
                 isActive: true,
                 onTap: () {},
               ),
               _buildBottomNavTab(
-                assetPath: 'assets/images/kids_clay/nav_games_3d.png',
                 icon: Icons.sports_esports_rounded,
                 label: 'Games',
                 isActive: false,
@@ -160,8 +158,7 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                 },
               ),
               _buildBottomNavTab(
-                assetPath: 'assets/images/kids_clay/nav_pets_3d.png',
-                icon: Icons.face_rounded,
+                icon: Icons.palette_rounded,
                 label: 'My Explorer',
                 isActive: false,
                 onTap: () {
@@ -173,8 +170,7 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                 },
               ),
               _buildBottomNavTab(
-                assetPath: 'assets/images/kids_clay/nav_rewards_3d.png',
-                icon: Icons.shield_rounded,
+                icon: Icons.lock_rounded,
                 label: 'Parents',
                 isActive: false,
                 onTap: _showParentalGateModal,

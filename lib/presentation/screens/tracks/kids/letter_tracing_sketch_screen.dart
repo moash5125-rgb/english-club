@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/services/offline_speech_service.dart';
-import '../../../../core/widgets/tactile_press.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
@@ -394,32 +393,74 @@ class _LetterTracingSketchScreenState
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          // Purple 3D Round Back Button
+          // Purple 3D Round Back Button (Procedural Clay)
           GestureDetector(
             onTap: () => Navigator.of(context).pop(),
-            child: Image.asset(
-              'assets/images/kids_clay/btn_back_purple_3d.png',
-              width: 48,
-              height: 48,
-              fit: BoxFit.contain,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFF9333EA),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF6B21A8).withOpacity(0.4),
+                    blurRadius: 4,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 22),
             ),
           ),
 
-          // 3-Star Level Progress Capsule (Authentic 3D Asset)
-          Image.asset(
-            'assets/images/kids_clay/star_progress_capsule_3d.png',
-            height: 42,
-            fit: BoxFit.contain,
+          // 3-Star Level Progress Capsule (Procedural Clay)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF8EC),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0xFFFFD54F), width: 1.8),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF784F17).withOpacity(0.1),
+                  blurRadius: 4,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.star_rounded, color: Color(0xFFFFB300), size: 20),
+                SizedBox(width: 2),
+                Icon(Icons.star_rounded, color: Color(0xFFFFB300), size: 20),
+                SizedBox(width: 2),
+                Icon(Icons.star_rounded, color: Color(0xFFFFB300), size: 20),
+              ],
+            ),
           ),
 
-          // Sky Blue 3D Round Speaker Button
-          TactilePress(
+          // Sky Blue 3D Round Speaker Button (Procedural Clay)
+          GestureDetector(
             onTap: _speakCurrentLetter,
-            child: Image.asset(
-              'assets/images/kids_clay/btn_audio_blue_3d.png',
-              width: 48,
-              height: 48,
-              fit: BoxFit.contain,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFF0284C7),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0369A1).withOpacity(0.4),
+                    blurRadius: 4,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22),
             ),
           ),
         ],
@@ -427,69 +468,39 @@ class _LetterTracingSketchScreenState
     );
   }
 
-  /// Leo Explorer waving mascot + "A is for Apple" cream pill badge
+  /// Clean Cream Pill Badge: e.g. "🍎 A is for Apple" (Screen 03 Master Style)
   Widget _buildLeoHeader(PhonicsLetterInfo item) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Authentic 3D Leo Mascot from reference Screen 07
-          Image.asset(
-            'assets/images/kids_clay/leo_explorer_3d.png',
-            width: 76,
-            height: 76,
-            fit: BoxFit.contain,
-          ),
-
-          const SizedBox(width: 12),
-
-          // Cream Pill Badge: e.g. "🍎 A is for Apple"
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF8EC),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFFFFE0B2), width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF8D5A30).withOpacity(0.12),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: [
-                  item.upper == 'A'
-                      ? Image.asset(
-                          'assets/images/kids_clay/apple_3d.png',
-                          width: 36,
-                          height: 36,
-                          fit: BoxFit.contain,
-                        )
-                      : Text(
-                          item.emoji,
-                          style: const TextStyle(fontSize: 26),
-                        ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      '${item.upper} is for ${item.word}',
-                      style: GoogleFonts.fredoka(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF7A3E16),
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                ],
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFF8EC),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFFFD54F), width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF8D5A30).withOpacity(0.1),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(item.emoji, style: const TextStyle(fontSize: 26)),
+            const SizedBox(width: 10),
+            Text(
+              '${item.upper} is for ${item.word}',
+              style: GoogleFonts.fredoka(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF7A3E16),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -549,30 +560,62 @@ class _LetterTracingSketchScreenState
                   ),
                 ),
 
-                // 1B. 3D Start Node 1 (Authentic 3D Asset)
+                // 1B. 3D Start Node 1 (Procedural Clay)
                 Positioned(
                   top: 22,
                   left: 0,
                   right: 0,
                   child: Center(
-                    child: Image.asset(
-                      'assets/images/kids_clay/start_node_1_3d.png',
-                      width: 42,
-                      height: 42,
-                      fit: BoxFit.contain,
+                    child: Container(
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF86EFAC), Color(0xFF22C55E)],
+                        ),
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white, width: 2.5),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF15803D).withOpacity(0.4),
+                            blurRadius: 4,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: const Center(
+                        child: Text(
+                          '1',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 16,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 ),
 
-                // 1C. 3D Finish Flag (Authentic 3D Asset)
+                // 1C. 3D Finish Flag (Procedural Clay)
                 Positioned(
                   bottom: 24,
                   left: 30,
-                  child: Image.asset(
-                    'assets/images/kids_clay/finish_flag_3d.png',
-                    width: 44,
-                    height: 52,
-                    fit: BoxFit.contain,
+                  child: Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEF4444),
+                      borderRadius: BorderRadius.circular(10),
+                      border: Border.all(color: Colors.white, width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFB91C1C).withOpacity(0.4),
+                          blurRadius: 4,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.flag_rounded, color: Colors.white, size: 24),
                   ),
                 ),
 
@@ -608,17 +651,27 @@ class _LetterTracingSketchScreenState
                   ),
                 ),
 
-                // 3. Sliding Golden 3D Star with Rainbow Sparkle Trail (Authentic 3D Asset)
+                // 3. Sliding Golden 3D Star Tracer (Procedural Clay)
                 if (_currentPointerPos != null)
                   Positioned(
-                    left: _currentPointerPos!.dx - 32,
-                    top: _currentPointerPos!.dy - 65,
+                    left: _currentPointerPos!.dx - 20,
+                    top: _currentPointerPos!.dy - 20,
                     child: IgnorePointer(
-                      child: Image.asset(
-                        'assets/images/kids_clay/star_rainbow_trail_3d.png',
-                        width: 72,
-                        height: 110,
-                        fit: BoxFit.contain,
+                      child: Container(
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFD54F),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFFFB300).withOpacity(0.6),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.star_rounded, color: Colors.white, size: 26),
                       ),
                     ),
                   ),
@@ -703,14 +756,27 @@ class _LetterTracingSketchScreenState
 
           const SizedBox(width: 8),
 
-          // Purple 3D Eraser (Authentic 3D Asset)
+          // Purple 3D Eraser (Procedural Clay)
           GestureDetector(
             onTap: _clearCanvas,
-            child: Image.asset(
-              'assets/images/kids_clay/eraser_3d.png',
-              width: 52,
-              height: 52,
-              fit: BoxFit.contain,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFF472B6), Color(0xFFEC4899)],
+                ),
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFBE185D).withOpacity(0.4),
+                    blurRadius: 4,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Icon(Icons.cleaning_services_rounded, color: Colors.white, size: 22),
             ),
           ),
 
