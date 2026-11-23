@@ -165,10 +165,10 @@ class _FullScreenScrollableMapState extends State<FullScreenScrollableMap>
                           ),
 
                         // C. Calibrated Level Location Pins Layer
-                        ...widget.levels.map((level) {
-                          // Pin tip anchored at bottom of teardrop (width 40, height 48)
-                          const pinW = 40.0;
-                          const pinTipH = 48.0;
+                        ...widget.levels.expand((level) {
+                          final isKids = widget.trackType == PinTrackType.kids;
+                          final pinW = isKids ? 64.0 : 40.0;
+                          final pinTipH = isKids ? 56.0 : 48.0;
                           final pinLeft = (level.mapX * screenWidth) - (pinW / 2);
                           final pinTop = (level.mapY * mapHeight) - pinTipH;
 
@@ -186,52 +186,90 @@ class _FullScreenScrollableMapState extends State<FullScreenScrollableMap>
                             }
                           }
 
-                          return Positioned(
-                            left: pinLeft,
-                            top: pinTop,
-                            child: LevelLocationPin(
-                              level: level,
-                              trackType: widget.trackType,
-                              status: status,
-                              bobbingOffset: bobbingOffset,
-                              onTap: () {
-                                if (status == PinStatus.locked && !widget.isAdmin) {
-                                  try {
-                                    HapticFeedback.heavyImpact();
-                                  } catch (_) {}
-                                  ScaffoldMessenger.of(context).hideCurrentSnackBar();
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Row(
-                                        children: [
-                                          const Icon(Icons.lock_rounded, color: Color(0xFFFFD54F)),
-                                          const SizedBox(width: 10),
-                                          Expanded(
-                                            child: Text(
-                                              'Level ${level.levelNumber} is locked 🔒 Complete the previous island to unlock this magical realm!',
-                                              style: GoogleFonts.fredoka(
-                                                fontSize: 13.5,
-                                                fontWeight: FontWeight.w600,
-                                                color: Colors.white,
+                          final widgets = <Widget>[
+                            Positioned(
+                              left: pinLeft,
+                              top: pinTop,
+                              child: LevelLocationPin(
+                                level: level,
+                                trackType: widget.trackType,
+                                status: status,
+                                bobbingOffset: bobbingOffset,
+                                onTap: () {
+                                  if (status == PinStatus.locked && !widget.isAdmin) {
+                                    try {
+                                      HapticFeedback.heavyImpact();
+                                    } catch (_) {}
+                                    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Row(
+                                          children: [
+                                            const Icon(Icons.lock_rounded, color: Color(0xFFFFD54F)),
+                                            const SizedBox(width: 10),
+                                            Expanded(
+                                              child: Text(
+                                                'Level ${level.levelNumber} is locked 🔒 Complete the previous island to unlock this magical realm!',
+                                                style: GoogleFonts.fredoka(
+                                                  fontSize: 13.5,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: Colors.white,
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
+                                        backgroundColor: const Color(0xFF1E293B),
+                                        behavior: SnackBarBehavior.floating,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(16),
+                                        ),
+                                        duration: const Duration(seconds: 2),
                                       ),
-                                      backgroundColor: const Color(0xFF1E293B),
-                                      behavior: SnackBarBehavior.floating,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                      duration: const Duration(seconds: 2),
-                                    ),
-                                  );
-                                  return;
-                                }
-                                widget.onLevelTapped(level);
-                              },
+                                    );
+                                    return;
+                                  }
+                                  widget.onLevelTapped(level);
+                                },
+                              ),
                             ),
-                          );
+                          ];
+
+                          // Active Leo Mascot Companion standing beside the active level node
+                          if (status == PinStatus.active && isKids) {
+                            widgets.add(
+                              Positioned(
+                                left: (pinLeft + 48).clamp(0.0, screenWidth - 54),
+                                top: pinTop + 4 + bobbingOffset,
+                                child: Container(
+                                  width: 44,
+                                  height: 44,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    border: Border.all(color: Colors.white, width: 2),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(alpha: 0.25),
+                                        blurRadius: 6,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: ClipOval(
+                                    child: Image.asset(
+                                      'assets/avatars/avatar_lion.png',
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => const Center(
+                                        child: Text('🦁', style: TextStyle(fontSize: 22)),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+
+                          return widgets;
                         }),
                       ],
                     );

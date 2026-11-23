@@ -2,13 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/theme/kids_clay_theme.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_3d_button.dart';
+import '../../../widgets/kids_clay/kids_top_hud.dart';
 import '../../../widgets/map/full_screen_scrollable_map.dart';
 import '../../../widgets/map/level_location_pin.dart';
 import '../../../widgets/leo_mascot_guide.dart';
 import 'kids_games_hub_screen.dart';
+import 'kids_leo_wardrobe_screen.dart';
 import 'kids_level_skills_screen.dart';
+import 'parent_hub_screen.dart';
 
 class KidsMapScreen extends ConsumerStatefulWidget {
   const KidsMapScreen({super.key});
@@ -115,13 +120,67 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
     final bool isAdmin = session.isAdmin || (user?.role == 'admin');
     final currentLevel = isAdmin ? 5 : (user?.currentKidsLevel ?? 1);
     final stars = user?.stars ?? 120;
-    final trophies = user?.trophies ?? 45;
-    final avatar = (user?.avatarPath.isNotEmpty ?? false)
-        ? user!.avatarPath
-        : 'assets/avatars/avatar_lion.png';
 
     return Scaffold(
       backgroundColor: const Color(0xFFF0F7FF),
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.08),
+              blurRadius: 10,
+              offset: const Offset(0, -3),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        child: SafeArea(
+          top: false,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _buildBottomNavTab(
+                icon: Icons.map_rounded,
+                label: 'Map',
+                isActive: true,
+                onTap: () {},
+              ),
+              _buildBottomNavTab(
+                icon: Icons.sports_esports_rounded,
+                label: 'Games',
+                isActive: false,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const KidsGamesHubScreen(),
+                    ),
+                  );
+                },
+              ),
+              _buildBottomNavTab(
+                icon: Icons.face_rounded,
+                label: 'My Explorer',
+                isActive: false,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const KidsLeoWardrobeScreen(),
+                    ),
+                  );
+                },
+              ),
+              _buildBottomNavTab(
+                icon: Icons.shield_rounded,
+                label: 'Parents',
+                isActive: false,
+                onTap: _showParentalGateModal,
+              ),
+            ],
+          ),
+        ),
+      ),
       body: _isLoading
           ? const Center(
               child: CircularProgressIndicator(
@@ -138,10 +197,13 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                   trackType: PinTrackType.kids,
                   isAdmin: isAdmin,
                   onLevelTapped: _onLevelTapped,
-                  topHud: _buildKidsTopHud(
-                    avatar: avatar,
+                  topHud: KidsTopHud(
                     stars: stars,
-                    trophies: trophies,
+                    streakDays: 5,
+                    showBackButton: true,
+                    showParentsButton: true,
+                    onParentsTap: _showParentalGateModal,
+                    onBackTap: () => Navigator.of(context).pop(),
                   ),
                 ),
 
@@ -198,180 +260,168 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
     );
   }
 
-  Widget _buildKidsTopHud({
-    required String avatar,
-    required int stars,
-    required int trophies,
+  Widget _buildBottomNavTab({
+    required IconData icon,
+    required String label,
+    required bool isActive,
+    required VoidCallback onTap,
   }) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        // Left: Claymorphism Back Button + Circular Avatar
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            InkWell(
-              onTap: () {
-                try {
-                  HapticFeedback.lightImpact();
-                } catch (_) {}
-                Navigator.of(context).pop();
-              },
-              borderRadius: BorderRadius.circular(22),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withOpacity(0.08),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 18,
-                  color: Color(0xFF1E293B),
-                ),
-              ),
+    return GestureDetector(
+      onTap: () {
+        try {
+          HapticFeedback.lightImpact();
+        } catch (_) {}
+        onTap();
+      },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: isActive ? const Color(0xFFFEF3C7) : Colors.transparent,
+              borderRadius: BorderRadius.circular(16),
             ),
-            const SizedBox(width: 8),
-
-            // User Avatar with Soft Clay Ring
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                border: Border.all(
-                  color: const Color(0xFFFFBA20),
-                  width: 2.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFFFBA20).withOpacity(0.35),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: ClipOval(
-                child: Image.asset(
-                  avatar,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
-                    Icons.face_rounded,
-                    color: Color(0xFFFFBA20),
-                    size: 28,
-                  ),
-                ),
-              ),
+            child: Icon(
+              icon,
+              size: 24,
+              color: isActive ? KidsClayTheme.speakingOrangeLip : const Color(0xFF64748B),
             ),
-          ],
-        ),
-
-        // Right: Playstation Controller Button + Stars & Trophies Badges
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Stars Badge
-            _buildGlassBadge(
-              iconWidget: const Icon(
-                Icons.star_rounded,
-                color: Color(0xFFFFBA20),
-                size: 20,
-              ),
-              value: '$stars',
-              accentColor: const Color(0xFFFFBA20),
-            ),
-            const SizedBox(width: 8),
-
-            // Playstation Controller Button (Opens Kids Games Hub)
-            InkWell(
-              onTap: () {
-                try {
-                  HapticFeedback.selectionClick();
-                } catch (_) {}
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const KidsGamesHubScreen(),
-                  ),
-                );
-              },
-              borderRadius: BorderRadius.circular(22),
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: Colors.white,
-                  border: Border.all(
-                    color: const Color(0xFFFF9500),
-                    width: 2.0,
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF9500).withOpacity(0.35),
-                      blurRadius: 10,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.sports_esports_rounded,
-                  size: 24,
-                  color: Color(0xFFFF9500),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildGlassBadge({
-    required Widget iconWidget,
-    required String value,
-    required Color accentColor,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
           ),
-          BoxShadow(
-            color: accentColor.withOpacity(0.15),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: GoogleFonts.fredoka(
+              fontSize: 11,
+              fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+              color: isActive ? KidsClayTheme.textCocoaDark : const Color(0xFF64748B),
+            ),
           ),
         ],
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          iconWidget,
-          const SizedBox(width: 5),
-          Text(
-            value,
-            style: GoogleFonts.fredoka(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1E293B),
+    );
+  }
+
+  void _showParentalGateModal() {
+    const num1 = 4;
+    const num2 = 5;
+    const expectedAnswer = num1 * num2;
+    final answerCtrl = TextEditingController();
+    String? errorText;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (dialogCtx, setDialogState) {
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                color: KidsClayTheme.cardWarmCream,
+                borderRadius: BorderRadius.circular(28),
+                border: Border.all(color: KidsClayTheme.cardBorder, width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: KidsClayTheme.phonicsPurple,
+                    ),
+                    child: const Icon(Icons.lock_rounded, color: Colors.white, size: 28),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Parents Only 🔒',
+                    style: GoogleFonts.fredoka(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w700,
+                      color: KidsClayTheme.textCocoaDark,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Please solve this math question to enter:\n$num1 × $num2 = ?',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.nunito(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: KidsClayTheme.textCocoaMedium,
+                    ),
+                  ),
+                  const SizedBox(height: 14),
+                  TextField(
+                    controller: answerCtrl,
+                    keyboardType: TextInputType.number,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.fredoka(fontSize: 20, color: KidsClayTheme.textCocoaDark),
+                    decoration: InputDecoration(
+                      filled: true,
+                      fillColor: Colors.white,
+                      hintText: 'Answer',
+                      contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        borderSide: const BorderSide(color: KidsClayTheme.cardBorder),
+                      ),
+                    ),
+                  ),
+                  if (errorText != null) ...[
+                    const SizedBox(height: 6),
+                    Text(errorText!, style: const TextStyle(color: Colors.red, fontSize: 12)),
+                  ],
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: Text(
+                            'Cancel',
+                            style: GoogleFonts.fredoka(color: KidsClayTheme.textCocoaLight),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Clay3DButton.primary(
+                          text: 'ENTER',
+                          height: 44,
+                          fontSize: 15,
+                          onTap: () {
+                            if (answerCtrl.text.trim() == '$expectedAnswer') {
+                              Navigator.of(ctx).pop();
+                              Navigator.of(context).push(
+                                MaterialPageRoute(
+                                  builder: (_) => const ParentHubScreen(),
+                                ),
+                              );
+                            } else {
+                              setDialogState(() {
+                                errorText = 'Incorrect answer. Try again!';
+                              });
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

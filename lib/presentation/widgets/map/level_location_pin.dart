@@ -132,12 +132,43 @@ class _LevelLocationPinState extends State<LevelLocationPin>
 
   @override
   Widget build(BuildContext context) {
-    const pinWidth = 42.0;
-    const pinHeight = 50.0;
     final themeColor = _getThemeColor();
     final isActive = widget.status == PinStatus.active;
     final isCompleted = widget.status == PinStatus.completed;
     final isLocked = widget.status == PinStatus.locked;
+
+    if (widget.trackType == PinTrackType.kids) {
+      return AnimatedBuilder(
+        animation: _shakeAnimation,
+        builder: (context, child) {
+          final shakeProgress = _shakeAnimation.value;
+          final shakeOffset = shakeProgress > 0 && shakeProgress < 1.0
+              ? sin(shakeProgress * 4 * pi) * (1.0 - shakeProgress) * 8.0
+              : 0.0;
+
+          return Transform.translate(
+            offset: Offset(
+              shakeOffset,
+              isActive ? widget.bobbingOffset : 0.0,
+            ),
+            child: child,
+          );
+        },
+        child: GestureDetector(
+          onTap: _handleTap,
+          behavior: HitTestBehavior.opaque,
+          child: _buildKidsClaySteppingStone(
+            isActive: isActive,
+            isCompleted: isCompleted,
+            isLocked: isLocked,
+            color: themeColor,
+          ),
+        ),
+      );
+    }
+
+    const pinWidth = 42.0;
+    const pinHeight = 50.0;
 
     return AnimatedBuilder(
       animation: _shakeAnimation,
@@ -339,6 +370,169 @@ class _LevelLocationPinState extends State<LevelLocationPin>
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildKidsClaySteppingStone({
+    required bool isActive,
+    required bool isCompleted,
+    required bool isLocked,
+    required Color color,
+  }) {
+    final baseColor = isLocked
+        ? const Color(0xFFB0BEC5)
+        : (isCompleted ? const Color(0xFF58CC02) : color);
+    final lipColor = isLocked
+        ? const Color(0xFF78909C)
+        : (isCompleted ? const Color(0xFF3F9A00) : const Color(0xFFD95D14));
+
+    return SizedBox(
+      width: 64,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // 3 Floating Gold Stars above completed levels
+          if (isCompleted)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 2),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('⭐', style: TextStyle(fontSize: 10)),
+                  SizedBox(width: 2),
+                  Text('⭐', style: TextStyle(fontSize: 13)),
+                  SizedBox(width: 2),
+                  Text('⭐', style: TextStyle(fontSize: 10)),
+                ],
+              ),
+            )
+          else if (isActive)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 2),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFC800),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: Colors.white, width: 1.2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFFC800).withValues(alpha: 0.6),
+                      blurRadius: 6,
+                    ),
+                  ],
+                ),
+                child: Text(
+                  'START!',
+                  style: GoogleFonts.fredoka(
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF3E2723),
+                  ),
+                ),
+              ),
+            )
+          else
+            const SizedBox(height: 18),
+
+          // 3D Circular Clay Stepping Stone
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Active Glowing Bloom
+                if (isActive)
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFFFC800).withValues(alpha: 0.7),
+                          blurRadius: 16,
+                          spreadRadius: 3,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // 3D Bottom Lip
+                Positioned(
+                  bottom: 0,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: lipColor,
+                    ),
+                  ),
+                ),
+
+                // Front Cap
+                Positioned(
+                  top: 0,
+                  child: Container(
+                    width: 48,
+                    height: 43,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: baseColor,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          baseColor.withValues(alpha: 0.85),
+                          baseColor,
+                        ],
+                      ),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        width: 2.2,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Center(
+                      child: isLocked
+                          ? const Icon(
+                              Icons.lock_rounded,
+                              size: 18,
+                              color: Colors.white70,
+                            )
+                          : Text(
+                              '${widget.level.levelNumber}',
+                              style: GoogleFonts.fredoka(
+                                fontSize: 21,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: 0.3),
+                                    offset: const Offset(0, 1.5),
+                                    blurRadius: 2,
+                                  ),
+                                ],
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

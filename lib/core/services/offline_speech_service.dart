@@ -6,6 +6,7 @@ import 'package:speech_to_text/speech_to_text.dart';
 class OfflineSpeechService {
   static final OfflineSpeechService _instance = OfflineSpeechService._internal();
   factory OfflineSpeechService() => _instance;
+  static OfflineSpeechService get instance => _instance;
   OfflineSpeechService._internal();
 
   FlutterTts? _flutterTts;
@@ -109,6 +110,7 @@ class OfflineSpeechService {
   }
 
   Future<void> speakTts(String text, {bool slow = false}) => speak(text, slow: slow);
+  Future<void> speakSlow(String text) => speak(text, slow: true);
 
   Future<void> stopTts() async {
     try {

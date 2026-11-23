@@ -4,8 +4,10 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../core/services/offline_speech_service.dart';
+import '../../core/theme/kids_clay_theme.dart';
 import '../../core/widgets/tactile_press.dart';
 import '../../data/models/level_model.dart';
+import 'kids_clay/clay_3d_button.dart';
 
 class KidsLevelMilestoneCelebrationDialog extends StatefulWidget {
   final LevelModel level;
@@ -256,135 +258,114 @@ class _KidsLevelMilestoneCelebrationDialogState
                   ),
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 12),
 
-                // 2. Celebratory Badges & Titles
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFEF3C7),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFFDE68A)),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.stars_rounded, size: 18, color: Color(0xFFD97706)),
-                      const SizedBox(width: 6),
-                      Text(
-                        'LEVEL ${widget.level.levelNumber} MASTERED! 🎉',
-                        style: GoogleFonts.fredoka(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFFB45309),
-                          letterSpacing: 0.6,
-                        ),
-                      ),
-                    ],
-                  ),
+                // 2. Three Popping Gold Stars
+                const Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text('⭐', style: TextStyle(fontSize: 28)),
+                    SizedBox(width: 8),
+                    Text('⭐', style: TextStyle(fontSize: 38)),
+                    SizedBox(width: 8),
+                    Text('⭐', style: TextStyle(fontSize: 28)),
+                  ],
                 ),
-
                 const SizedBox(height: 10),
 
                 Text(
-                  'Congratulations, Explorer! 🏆',
+                  'AMAZING JOB! 🎉',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.fredoka(
-                    fontSize: 22,
+                    fontSize: 26,
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1E293B),
+                    color: KidsClayTheme.textCocoaDark,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 4),
 
                 Text(
-                  'You mastered all skills in ${widget.level.title}!\nLevel ${widget.nextLevelNumber} is now unlocked!',
+                  'You completed ${widget.level.title}!\nLevel ${widget.nextLevelNumber} is now unlocked!',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.fredoka(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w500,
+                  style: GoogleFonts.nunito(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
                     color: const Color(0xFF64748B),
-                    height: 1.4,
+                    height: 1.3,
                   ),
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
 
-                // 3. Stars / Rewards Earned Pill
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 8,
-                        offset: const Offset(0, 3),
+                // 3. Two Reward Pills (+50 Coins & +30 XP)
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFEF3C7),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFFDE68A), width: 1.5),
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(Icons.star_rounded, size: 22, color: Color(0xFFFFBA20)),
-                      const SizedBox(width: 6),
-                      Text(
-                        '+${widget.starsEarned} Mastery Bonus Stars!',
-                        style: GoogleFonts.fredoka(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1E293B),
-                        ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('🪙', style: TextStyle(fontSize: 16)),
+                          const SizedBox(width: 6),
+                          Text(
+                            '+50 Coins',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFB45309),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 10),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDCFCE7),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFBBF7D0), width: 1.5),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('⚡', style: TextStyle(fontSize: 16)),
+                          const SizedBox(width: 6),
+                          Text(
+                            '+30 XP',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF166534),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 22),
 
-                // 4. Primary Button: Next Level (if exists)
+                // 4. Primary Button: Next Level (Clay3DButton)
                 if (widget.nextLevelNumber <= 5)
-                  TactilePress(
+                  Clay3DButton.primary(
+                    text: 'CONTINUE ➔',
+                    width: double.infinity,
+                    height: 52,
+                    fontSize: 17,
                     onTap: () {
                       try {
                         HapticFeedback.mediumImpact();
                       } catch (_) {}
                       widget.onContinueToNextLevel();
                     },
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(22),
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF10B981), Color(0xFF059669)],
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF10B981).withOpacity(0.38),
-                            blurRadius: 12,
-                            offset: const Offset(0, 5),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            'Explore Level ${widget.nextLevelNumber} 🚀',
-                            style: GoogleFonts.fredoka(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
-                        ],
-                      ),
-                    ),
                   ),
 
                 const SizedBox(height: 10),

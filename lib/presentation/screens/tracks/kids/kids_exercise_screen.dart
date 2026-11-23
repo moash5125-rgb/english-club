@@ -11,6 +11,8 @@ import '../../../../data/models/exercise_model.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../../data/repositories/progress_repository.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_3d_button.dart';
+import '../../../widgets/kids_clay/rocket_progress_bar.dart';
 import '../../../widgets/kids_level_milestone_celebration_dialog.dart';
 import '../../../widgets/living_kids_background.dart';
 
@@ -429,79 +431,77 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
         child: SafeArea(
           child: Column(
             children: [
-              // 1. Top Bar HUD (Claymorphic Light)
+              // 1. Top Bar HUD (Claymorphic Rocket HUD)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                 child: Row(
                   children: [
-                    // Clay Back Button
+                    // Purple 3D Round Back Button
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
                       child: Container(
-                        width: 42,
-                        height: 42,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.white,
+                          gradient: const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Color(0xFFC084FC), Color(0xFFA855F7)],
+                          ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.06),
-                              blurRadius: 10,
+                              color: const Color(0xFF7E22CE).withOpacity(0.5),
+                              offset: const Offset(0, 3),
+                              blurRadius: 0,
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 8,
                               offset: const Offset(0, 3),
                             ),
                           ],
+                          border: Border.all(color: Colors.white, width: 2),
                         ),
                         child: const Icon(
                           Icons.arrow_back_ios_new_rounded,
-                          size: 17,
-                          color: Color(0xFF1E293B),
+                          size: 18,
+                          color: Colors.white,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
 
-                    // Progress Bar (Smooth Continuous, Zero-Overflow)
+                    // Rocket Progress Bar
                     Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Container(
-                          height: 10,
-                          color: const Color(0xFFE2E8F0),
-                          child: FractionallySizedBox(
-                            alignment: Alignment.centerLeft,
-                            widthFactor: totalCount > 0 ? ((_currentIndex + 1) / totalCount).clamp(0.0, 1.0) : 0.0,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [Color(0xFFFFBA20), Color(0xFFFF9500)],
-                                ),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                            ),
-                          ),
-                        ),
+                      child: RocketProgressBar(
+                        progress: totalCount > 0
+                            ? ((_currentIndex + 1) / totalCount).clamp(0.0, 1.0)
+                            : 0.0,
+                        height: 18,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 10),
 
-                    // Stats Pills: Stars & Hearts
+                    // Hearts & Stars Pill
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: const Color(0xFFFFF8EC),
                         borderRadius: BorderRadius.circular(18),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 8,
+                            color: Colors.black.withOpacity(0.06),
+                            blurRadius: 6,
                             offset: const Offset(0, 2),
                           ),
                         ],
+                        border: Border.all(color: const Color(0xFFFFE0B2), width: 1.5),
                       ),
                       child: Row(
                         children: [
-                          const Icon(Icons.star_rounded, size: 16, color: Color(0xFFFFBA20)),
-                          const SizedBox(width: 3),
+                          const Icon(Icons.star_rounded, size: 16, color: Color(0xFFFFB800)),
+                          const SizedBox(width: 2),
                           Text(
                             '+$_starsEarnedSession',
                             style: GoogleFonts.fredoka(
@@ -510,16 +510,19 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
                               color: const Color(0xFF1E293B),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const Icon(Icons.favorite_rounded, size: 15, color: Color(0xFFFF4D6D)),
-                          const SizedBox(width: 3),
-                          Text(
-                            '$_hearts',
-                            style: GoogleFonts.fredoka(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF1E293B),
-                            ),
+                          const SizedBox(width: 6),
+                          Row(
+                            children: List.generate(3, (hIdx) {
+                              final isAlive = hIdx < _hearts;
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 1.0),
+                                child: Icon(
+                                  isAlive ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                                  size: 15,
+                                  color: isAlive ? const Color(0xFFFF4D6D) : const Color(0xFFCBD5E1),
+                                ),
+                              );
+                            }),
                           ),
                         ],
                       ),
@@ -580,11 +583,11 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        color: const Color(0xFFFFF8EC),
+        borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF3B82F6).withOpacity(0.08),
+            color: const Color(0xFF8D5A30).withOpacity(0.08),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -595,8 +598,8 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
           ),
         ],
         border: Border.all(
-          color: const Color(0xFFE2E8F0),
-          width: 1.2,
+          color: const Color(0xFFFFE0B2),
+          width: 2.0,
         ),
       ),
       child: Column(
@@ -717,33 +720,40 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // Blue 3D Speaker Button
               GestureDetector(
                 onTap: () => _playAudio(_getTargetSpokenText(currentEx)),
                 child: Container(
-                  width: 58,
-                  height: 58,
+                  width: 60,
+                  height: 60,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     gradient: const LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: [
-                        Color(0xFFFFD54F),
-                        Color(0xFFFF9500),
+                        Color(0xFF60A5FA),
+                        Color(0xFF2563EB),
                       ],
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFFFF9500).withOpacity(0.4),
-                        blurRadius: 12,
+                        color: const Color(0xFF1D4ED8).withOpacity(0.5),
+                        offset: const Offset(0, 4),
+                        blurRadius: 0,
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.15),
+                        blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
                     ],
+                    border: Border.all(color: Colors.white, width: 2),
                   ),
                   child: Center(
                     child: Icon(
                       _isSpeakingTts ? Icons.volume_up_rounded : Icons.volume_down_rounded,
-                      size: 30,
+                      size: 32,
                       color: Colors.white,
                     ),
                   ),
@@ -751,33 +761,33 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
               ),
               const SizedBox(width: 14),
 
-              // Slow Replay Button
+              // Green Turtle Slow Replay Button
               GestureDetector(
                 onTap: () => _playAudio(_getTargetSpokenText(currentEx), slow: true),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFFFB800), width: 1.5),
+                    color: const Color(0xFFE8F5E9),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: const Color(0xFFA5D6A7), width: 1.5),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withOpacity(0.04),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
+                        color: const Color(0xFF2E7D32).withOpacity(0.2),
+                        offset: const Offset(0, 3),
+                        blurRadius: 0,
                       ),
                     ],
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.slow_motion_video_rounded, size: 16, color: Color(0xFFE65100)),
-                      const SizedBox(width: 4),
+                      const Text('🐢', style: TextStyle(fontSize: 18)),
+                      const SizedBox(width: 6),
                       Text(
                         'Slow 0.3x',
                         style: GoogleFonts.fredoka(
-                          fontSize: 12,
+                          fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFFE65100),
+                          color: const Color(0xFF2E7D32),
                         ),
                       ),
                     ],
@@ -862,6 +872,7 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
         final opt = options[idx];
         final isSelected = _selectedOption == opt;
         final color = cardBorderColors[idx % cardBorderColors.length];
+        final isHint = _hearts <= 1 && opt.trim().toLowerCase() == ex.correctAnswer.trim().toLowerCase();
 
         return TactilePress(
           onTap: () {
@@ -872,18 +883,24 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
             duration: const Duration(milliseconds: 200),
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: isSelected ? color.withOpacity(0.12) : Colors.white,
-              borderRadius: BorderRadius.circular(20),
+              color: isSelected
+                  ? color.withOpacity(0.15)
+                  : (isHint ? const Color(0xFFFEF3C7) : const Color(0xFFFFF8EC)),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(
-                color: isSelected ? color : const Color(0xFFE2E8F0),
-                width: isSelected ? 2.5 : 1.2,
+                color: isSelected
+                    ? color
+                    : (isHint ? const Color(0xFFFFB800) : const Color(0xFFFFE0B2)),
+                width: isSelected || isHint ? 2.5 : 1.5,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: isSelected
-                      ? color.withOpacity(0.25)
-                      : Colors.black.withOpacity(0.04),
-                  blurRadius: 10,
+                  color: isHint
+                      ? const Color(0xFFFFB800).withOpacity(0.35)
+                      : (isSelected
+                          ? color.withOpacity(0.25)
+                          : Colors.black.withOpacity(0.04)),
+                  blurRadius: isHint ? 12 : 8,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -1360,8 +1377,19 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
               ),
             ),
 
-          // Primary Emerald 3D CTA Button
-          GestureDetector(
+          // Primary 3D Clay CTA Button
+          Clay3DButton(
+            text: hasVerdict
+                ? (isSuccess ? 'CONTINUE ➔' : 'TRY AGAIN 🔄')
+                : 'CHECK ANSWER ➔',
+            width: double.infinity,
+            height: 52,
+            surfaceColor: hasVerdict
+                ? (isSuccess ? const Color(0xFF10B981) : const Color(0xFFFF4D6D))
+                : const Color(0xFF10B981),
+            lipColor: hasVerdict
+                ? (isSuccess ? const Color(0xFF047857) : const Color(0xFFBE123C))
+                : const Color(0xFF047857),
             onTap: () {
               if (hasVerdict) {
                 if (isSuccess) {
@@ -1373,52 +1401,6 @@ class _KidsExerciseScreenState extends ConsumerState<KidsExerciseScreen>
                 _checkAnswer();
               }
             },
-            child: Container(
-              width: double.infinity,
-              height: 52,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(26),
-                gradient: LinearGradient(
-                  colors: hasVerdict
-                      ? (isSuccess
-                          ? [const Color(0xFF10B981), const Color(0xFF059669)]
-                          : [const Color(0xFFFF4D6D), const Color(0xFFE11D48)])
-                      : [const Color(0xFF10B981), const Color(0xFF059669)],
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: (hasVerdict && !isSuccess
-                            ? const Color(0xFFFF4D6D)
-                            : const Color(0xFF10B981))
-                        .withOpacity(0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    hasVerdict
-                        ? (isSuccess ? 'CONTINUE' : 'TRY AGAIN')
-                        : 'CHECK ANSWER',
-                    style: GoogleFonts.fredoka(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.8,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 18,
-                    color: Colors.white,
-                  ),
-                ],
-              ),
-            ),
           ),
         ],
       ),
