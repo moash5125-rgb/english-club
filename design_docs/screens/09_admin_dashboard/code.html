@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#5c4300", "on-tertiary-container": "#644900", "primary": "#fdd681", "outline": "#998f7f", "on-secondary-fixed": "#00201b", "on-background": "#d2e7e2", "inverse-primary": "#765a10", "on-surface-variant": "#d0c5b3", "tertiary-container": "#e2b961", "secondary-container": "#2d4d46", "on-primary-fixed": "#251a00", "on-error-container": "#ffdad6", "background": "#041614", "on-secondary": "#163630", "surface-container-highest": "#263835", "surface-container": "#102320", "primary-container": "#dfba68", "on-error": "#690005", "primary-fixed": "#ffdf9c", "error-container": "#93000a", "surface-variant": "#263835", "surface-container-high": "#1b2d2a", "on-primary-fixed-variant": "#5b4300", "on-primary-container": "#634900", "secondary": "#abcec5", "tertiary-fixed-dim": "#ebc168", "inverse-on-surface": "#213430", "on-tertiary-fixed": "#261a00", "secondary-fixed": "#c7eae0", "surface-container-low": "#0c1f1c", "primary-fixed-dim": "#e7c26f", "surface-container-lowest": "#01110e", "tertiary": "#ffd57d", "secondary-fixed-dim": "#abcec5", "outline-variant": "#4d4638", "on-primary": "#3f2e00", "on-tertiary": "#402d00", "on-surface": "#d2e7e2", "surface-dim": "#041614", "surface-bright": "#2a3d39", "tertiary-fixed": "#ffdf9f", "surface-tint": "#e7c26f", "inverse-surface": "#d2e7e2", "surface": "#041614", "on-secondary-fixed-variant": "#2d4d46", "on-secondary-container": "#9abcb3", "error": "#ffb4ab" }, "borderRadius": { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, "spacing": { "space-xs": "0.25rem", "margin-sm": "1rem", "margin": "1.5rem", "space-md": "1rem", "gutter-sm": "0.75rem", "space-lg": "1.5rem", "gutter": "1rem", "space-sm": "0.5rem", "space-xl": "2.5rem" }, "fontFamily": { "title-md": ["Plus Jakarta Sans"], "headline-md": ["Playfair Display"], "body-md": ["Plus Jakarta Sans"], "headline-sm": ["Playfair Display"], "display": ["Playfair Display"], "body-lg": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"], "headline-lg": ["Playfair Display"] }, "fontSize": { "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "0.01em", "fontWeight": "600" }], "headline-md": ["24px", { "lineHeight": "32px", "letterSpacing": "0em", "fontWeight": "500" }], "body-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400" }], "headline-sm": ["20px", { "lineHeight": "28px", "letterSpacing": "0em", "fontWeight": "500" }], "display": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" }], "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "600" }], "label-sm": ["10px", { "lineHeight": "14px", "letterSpacing": "0.12em", "fontWeight": "700" }], "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.015em", "fontWeight": "600" }] } } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body-md text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface-container-lowest/80 backdrop-blur-xl shadow-[0_4px_24px_rgba(0,0,0,0.4)]"><div class="h-20 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><button aria-label="Back" class="w-11 h-11 flex items-center justify-center rounded-full bg-surface-container text-on-surface-variant hover:text-primary transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[20px]">arrow_back_ios_new</span></button><div class="flex flex-col justify-center"><div class="flex items-center gap-space-xs"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">Admin Control Panel</span></div><div class="flex items-center gap-1.5 mt-0.5"><span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span><span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary">Secured / 256-Bit Vault</span></div></div></div><div class="flex items-center gap-space-sm"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><a aria-label="Exit Command Center" class="w-11 h-11 flex items-center justify-center rounded-full bg-surface-container hover:bg-surface-container-high text-outline hover:text-primary transition-colors" data-path="vault-exit" href="#"><span class="material-symbols-outlined text-[20px]">power_settings_new</span></a></div></div></header><main class="flex flex-col relative w-full px-margin pt-20 pb-safe bg-surface min-h-screen"><div class="flex flex-col w-full pb-10">
+<!-- Breadcrumb & Top Executive Status Strip -->
+<div class="flex items-center justify-between py-3 mb-2">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Executive Suite • Registry Command</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Curator Oversight</span>
+</div>
+<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-high shadow-sm">
+<span class="material-symbols-outlined text-[16px] text-primary" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+<span class="font-label-sm text-label-sm text-secondary tracking-wider font-semibold">VAULT SYNCED</span>
+</div>
+</div>
+<!-- Real-Time Activity Ticker Banner -->
+<div class="relative overflow-hidden rounded-lg bg-surface-container-low p-4 mb-6 shadow-md">
+<div class="flex items-center justify-between relative z-10">
+<div class="flex items-center gap-3">
+<div class="relative flex items-center justify-center w-10 h-10 rounded-full bg-surface-container-highest shadow-inner">
+<span class="material-symbols-outlined text-primary text-[20px]">hub</span>
+<span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-primary animate-ping"></span>
+<span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-primary"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase text-secondary tracking-widest font-bold">Global Fabric State</span>
+<span class="font-body-md text-body-md text-on-surface font-medium">Nodes operational at 99.98% parity</span>
+</div>
+</div>
+<div class="text-right">
+<span class="font-label-sm text-label-sm text-primary font-bold">LATENCY</span>
+<p class="font-title-md text-title-md text-on-surface font-semibold tracking-tight">18ms</p>
+</div>
+</div>
+</div>
+<!-- SECTION 1: System Overview (2x2 KPI Bento Grid) -->
+<div class="flex items-center justify-between mb-3.5">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">System Overview</h2>
+</div>
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Live Telemetry</span>
+</div>
+<div class="grid grid-cols-2 gap-3 mb-7">
+<!-- KPI 1: Total Users -->
+<div class="group relative flex flex-col justify-between p-4 rounded-lg bg-surface-container-low shadow-sm transition-all active:scale-[0.98]">
+<div class="flex items-center justify-between mb-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">groups</span>
+</div>
+<span class="flex items-center text-[10px] font-bold text-primary bg-surface-container-highest px-2 py-0.5 rounded-full">
+          +12.4%
+        </span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Total Users</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight mt-0.5">14,820</span>
+<span class="font-body-md text-body-md text-secondary mt-1 text-[11px] leading-tight">Elite Fellows registered</span>
+</div>
+</div>
+<!-- KPI 2: Kids Levels -->
+<div class="group relative flex flex-col justify-between p-4 rounded-lg bg-surface-container-low shadow-sm transition-all active:scale-[0.98]">
+<div class="flex items-center justify-between mb-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-primary"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Kids Levels</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight mt-0.5">48 Stages</span>
+<span class="font-body-md text-body-md text-secondary mt-1 text-[11px] leading-tight">Phonics &amp; Vocab Quest</span>
+</div>
+</div>
+<!-- KPI 3: Youth Levels -->
+<div class="group relative flex flex-col justify-between p-4 rounded-lg bg-surface-container-low shadow-sm transition-all active:scale-[0.98]">
+<div class="flex items-center justify-between mb-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[20px]">graphic_eq</span>
+</div>
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Youth Levels</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight mt-0.5">36 Nodes</span>
+<span class="font-body-md text-body-md text-secondary mt-1 text-[11px] leading-tight">Cadence &amp; Rhetoric</span>
+</div>
+</div>
+<!-- KPI 4: Total Exercises -->
+<div class="group relative flex flex-col justify-between p-4 rounded-lg bg-surface-container-low shadow-sm transition-all active:scale-[0.98]">
+<div class="flex items-center justify-between mb-3">
+<div class="w-9 h-9 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[20px]">menu_book</span>
+</div>
+<span class="flex items-center text-[10px] font-bold text-secondary bg-surface-container-highest px-2 py-0.5 rounded-full">
+          99.8% Sync
+        </span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Exercises</span>
+<span class="font-headline-md text-headline-md text-on-surface font-semibold tracking-tight mt-0.5">1,240</span>
+<span class="font-body-md text-body-md text-secondary mt-1 text-[11px] leading-tight">Mastery Curriculum</span>
+</div>
+</div>
+</div>
+<!-- SECTION 2: Platform Orchestration -->
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Platform Orchestration</h2>
+</div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-secondary">Manage Modules</span>
+</div>
+<div class="flex flex-col gap-2.5 mb-7">
+<!-- Card 1: Manage Users -->
+<a class="group flex items-center justify-between p-4 rounded-lg bg-surface-container shadow-sm active:bg-surface-container-high transition-colors" data-path="admin-users" href="#">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest flex-shrink-0 flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[24px]">badge</span>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">Manage Users</span>
+<span class="font-body-md text-body-md text-secondary text-[12px] line-clamp-1 leading-snug">Candidate registry, access privileges &amp; sanctions</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center flex-shrink-0 text-secondary group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">arrow_forward_ios</span>
+</div>
+</a>
+<!-- Card 2: Kids Map & Exercises -->
+<a class="group flex items-center justify-between p-4 rounded-lg bg-surface-container shadow-sm active:bg-surface-container-high transition-colors" data-path="admin-kids-map" href="#">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest flex-shrink-0 flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[24px]">explore</span>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">Kids Map &amp; Exercises</span>
+<span class="font-body-md text-body-md text-secondary text-[12px] line-clamp-1 leading-snug">World quest paths, reward stars &amp; phonics vaults</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center flex-shrink-0 text-secondary group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">arrow_forward_ios</span>
+</div>
+</a>
+<!-- Card 3: Youth Map & Exercises -->
+<a class="group flex items-center justify-between p-4 rounded-lg bg-surface-container shadow-sm active:bg-surface-container-high transition-colors" data-path="admin-youth-map" href="#">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-12 h-12 rounded-full bg-surface-container-highest flex-shrink-0 flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[24px]">speech_to_text</span>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate group-hover:text-primary transition-colors">Youth Map &amp; Exercises</span>
+<span class="font-body-md text-body-md text-secondary text-[12px] line-clamp-1 leading-snug">Speech cadence models, waveforms &amp; exam nodes</span>
+</div>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-low flex items-center justify-center flex-shrink-0 text-secondary group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-[18px]">arrow_forward_ios</span>
+</div>
+</a>
+<!-- Card 4: Coming Soon: Business English (Interactive Preview Toggle) -->
+<div class="flex items-center justify-between p-4 rounded-lg bg-surface-container-high shadow-md">
+<div class="flex items-center gap-3.5 min-w-0">
+<div class="w-12 h-12 rounded-full bg-primary flex-shrink-0 flex items-center justify-center text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[24px]">workspace_premium</span>
+</div>
+<div class="flex flex-col min-w-0 pr-2">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Business English</span>
+<span class="font-label-sm text-label-sm uppercase px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-bold text-[9px] tracking-wider">Preview</span>
+</div>
+<span class="font-body-md text-body-md text-secondary text-[12px] line-clamp-1 leading-snug">Executive rhetoric modules &amp; corporate governance seats</span>
+</div>
+</div>
+<!-- Interactive Toggle -->
+<button aria-label="Toggle Business English Preview" class="relative inline-flex h-7 w-12 flex-shrink-0 cursor-pointer rounded-full bg-primary transition-colors duration-200 ease-in-out focus:outline-none" id="preview-toggle-btn" type="button">
+<span class="pointer-events-none inline-block h-5 w-5 transform translate-x-6 rounded-full bg-on-primary shadow ring-0 transition duration-200 ease-in-out mt-1 ml-0.5" id="preview-toggle-handle"></span>
+</button>
+</div>
+</div>
+<!-- SECTION 3: Admin Security & Credentials -->
+<div class="flex items-center justify-between mb-3">
+<div class="flex items-center gap-2">
+<span class="w-1.5 h-4 rounded-full bg-primary"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight">Vault Integrity &amp; Governance</h2>
+</div>
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold">Class IV</span>
+</div>
+<div class="relative overflow-hidden rounded-xl bg-surface-container-high p-5 shadow-lg mb-6">
+<!-- Header of security card -->
+<div class="flex items-center justify-between pb-4 mb-4 border-b border-surface-container-highest">
+<div class="flex items-center gap-3">
+<div class="w-11 h-11 rounded-full bg-surface-container-highest flex items-center justify-center text-primary shadow-inner">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">shield_person</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Master Credentials</span>
+<span class="font-label-sm text-label-sm text-secondary uppercase tracking-wider">High Chancellor Privileges</span>
+</div>
+</div>
+<div class="px-2.5 py-1 rounded-full bg-surface-container-lowest">
+<span class="font-label-sm text-label-sm uppercase tracking-widest text-primary font-bold text-[10px]">Level 4 Clearance</span>
+</div>
+</div>
+<!-- Active Chancellor Handle Row -->
+<div class="flex items-center justify-between p-3.5 rounded-lg bg-surface-container-low mb-4">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[20px]">alternate_email</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm uppercase tracking-wider text-secondary">Curator Handle</span>
+<span class="font-body-lg text-body-lg text-on-surface font-semibold tracking-tight">archibald.admin.oxon</span>
+</div>
+</div>
+<button class="px-3.5 py-1.5 rounded-full bg-surface-container-highest hover:bg-surface-container text-primary font-label-sm text-label-sm uppercase tracking-wider font-bold transition-all shadow-sm active:scale-95" type="button">
+        Modify
+      </button>
+</div>
+<!-- Primary Action: Change Encrypted PIN -->
+<button class="w-full h-14 rounded-full bg-primary hover:bg-primary-fixed text-on-primary font-title-md text-title-md font-bold uppercase tracking-wider flex items-center justify-center gap-2.5 shadow-md active:scale-[0.98] transition-all" type="button">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">enhanced_encryption</span>
+<span>Change Encrypted 6-Digit PIN</span>
+</button>
+<!-- Institutional Seal Subtext -->
+<div class="flex items-center justify-center gap-2 mt-4 pt-2">
+<span class="material-symbols-outlined text-secondary text-[16px]">verified</span>
+<p class="font-label-sm text-label-sm text-secondary text-center tracking-normal">
+        Protected by 256-bit Oxonian Vault Architecture • Academic Seal Granted
+      </p>
+</div>
+</div>
+<!-- Operational Audit & Logs Quick Drawer Trigger -->
+<div class="flex items-center justify-between px-4 py-3.5 rounded-lg bg-surface-container-low shadow-sm">
+<div class="flex items-center gap-3">
+<span class="material-symbols-outlined text-secondary text-[20px]">history_edu</span>
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Ledger Audit Snapshot</span>
+<span class="font-label-sm text-label-sm text-secondary">Last verification: 3 minutes ago by System Daemon</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-secondary text-[18px]">chevron_right</span>
+</div>
+</div>
+<script>
+  (function() {
+    const toggleBtn = document.getElementById('preview-toggle-btn');
+    const toggleHandle = document.getElementById('preview-toggle-handle');
+    if (!toggleBtn || !toggleHandle) return;
+
+    let isActive = true;
+
+    toggleBtn.addEventListener('click', function() {
+      isActive = !isActive;
+      if (isActive) {
+        toggleBtn.classList.remove('bg-surface-container-highest');
+        toggleBtn.classList.add('bg-primary');
+        toggleHandle.classList.remove('translate-x-1', 'bg-secondary');
+        toggleHandle.classList.add('translate-x-6', 'bg-on-primary');
+      } else {
+        toggleBtn.classList.remove('bg-primary');
+        toggleBtn.classList.add('bg-surface-container-highest');
+        toggleHandle.classList.remove('translate-x-6', 'bg-on-primary');
+        toggleHandle.classList.add('translate-x-1', 'bg-secondary');
+      }
+    });
+  })();
+</script></main></body></html>
