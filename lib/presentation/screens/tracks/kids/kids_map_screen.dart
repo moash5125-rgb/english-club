@@ -2,16 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../../core/services/kids_state_manager.dart';
+import '../../../../core/services/offline_sound_effects.dart';
 import '../../../../core/theme/kids_clay_theme.dart';
+import '../../../../data/models/kids_unit_model.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
+import '../../../widgets/kids_clay/clay_skeleton_loader.dart';
+import '../../../widgets/kids_clay/glass_coach_and_bubbles.dart';
 import '../../../widgets/kids_clay/kids_top_hud.dart';
 import '../../../widgets/map/full_screen_scrollable_map.dart';
 import '../../../widgets/map/level_location_pin.dart';
-import 'kids_games_hub_screen.dart';
+import '../../../widgets/rewards/chest_reward_dialog.dart';
+import '../../../widgets/rewards/realistic_treasure_chest.dart';
+import 'chest_quest_challenge_screen.dart';
 import 'kids_leo_wardrobe_screen.dart';
 import 'kids_level_skills_screen.dart';
+import 'kids_progress_journal_screen.dart';
 import 'parent_hub_screen.dart';
 
 class KidsMapScreen extends ConsumerStatefulWidget {
@@ -34,6 +42,7 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
   @override
   void initState() {
     super.initState();
+    KidsStateManager.instance.init();
 
     // 4.4-second cinematic realistic layered fog reveal
     _fogController = AnimationController(
@@ -85,7 +94,6 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
       HapticFeedback.mediumImpact();
     } catch (_) {}
 
-    // Cinematic zoom-in transition into Level 1 Curriculum
     await Navigator.of(context).push(
       PageRouteBuilder(
         transitionDuration: const Duration(milliseconds: 550),
@@ -111,6 +119,167 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
     }
   }
 
+  void _handleQuickResume(KidsSavedLocation saved) async {
+    if (_levels.isEmpty) return;
+    final targetLevel = _levels.firstWhere(
+      (l) => l.levelNumber == saved.levelNumber,
+      orElse: () => _levels.first,
+    );
+    try {
+      HapticFeedback.mediumImpact();
+    } catch (_) {}
+
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => KidsLevelSkillsScreen(
+          level: targetLevel,
+          autoResumeLocation: saved,
+        ),
+      ),
+    );
+
+    if (mounted) {
+      _loadLevels();
+    }
+  }
+
+  List<Widget> _buildBetweenLevelChests({
+    required double screenW,
+    required double mapH,
+    required int currentLevel,
+    required bool isAdmin,
+  }) {
+    if (_levels.length < 2) return const [];
+    final widgets = <Widget>[];
+    for (int i = 0; i < _levels.length - 1; i++) {
+      final prev = _levels[i];
+      final next = _levels[i + 1];
+      final midY = ((prev.mapY + next.mapY) * 0.5).clamp(0.08, 0.92);
+      final midXRaw = (prev.mapX + next.mapX) * 0.5;
+      final shiftDir = i.isEven ? -0.15 : 0.15;
+      final midX = (midXRaw + shiftDir).clamp(0.16, 0.84);
+      final left = (midX * screenW - 30).clamp(10.0, screenW - 76.0);
+      final top = (midY * mapH - 32).clamp(90.0, mapH - 80.0);
+
+      final canOpen = isAdmin || currentLevel > prev.levelNumber;
+      final isOpened = KidsStateManager.instance.isChestOpened(prev.levelNumber, 99);
+
+      widgets.add(
+        Positioned(
+          left: left,
+          top: top,
+          child: GestureDetector(
+            onTap: () => _handleIslandMilestoneChestTap(
+              prevLevel: prev,
+              canOpen: canOpen,
+              isOpened: isOpened,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RealisticTreasureChest(
+                  tier: prev.levelNumber >= 3 ? ChestTier.gold : ChestTier.silver,
+                  size: 56,
+                  isOpen: isOpened,
+                  isLocked: !canOpen,
+                  isReadyToOpen: canOpen && !isOpened,
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: isOpened
+                        ? const Color(0xFF16A34A)
+                        : (canOpen
+                            ? const Color(0xFFF59E0B)
+                            : const Color(0xFF334155)),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: Colors.white, width: 1.4),
+                  ),
+                  child: Text(
+                    isOpened
+                        ? 'Lv.${prev.levelNumber} Done ✓'
+                        : (canOpen ? 'Chest ${prev.levelNumber}' : 'Locked 🔒'),
+                    style: GoogleFonts.fredoka(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w700,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return widgets;
+  }
+
+  Future<void> _handleIslandMilestoneChestTap({
+    required LevelModel prevLevel,
+    required bool canOpen,
+    required bool isOpened,
+  }) async {
+    if (!canOpen) {
+      OfflineSoundEffects.instance.play(KidsSfx.oops);
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF0F172A),
+          content: Text(
+            KidsStateManager.instance.personalizedMessage(
+              'Complete Level ${prevLevel.levelNumber} to unlock this Island Bridge Chest!',
+            ),
+            style: GoogleFonts.fredoka(color: Colors.white),
+          ),
+        ),
+      );
+      return;
+    }
+
+    final bridgeUnit =
+        KidsUnitsCatalog.getUnitsForLevel(prevLevel.levelNumber).last;
+    if (!isOpened) {
+      final passed = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(
+          builder: (_) => ChestQuestChallengeScreen(
+            levelNumber: prevLevel.levelNumber,
+            unit: bridgeUnit,
+          ),
+        ),
+      );
+      if (passed != true || !mounted) return;
+    }
+
+    OfflineSoundEffects.instance.play(KidsSfx.chest);
+    final collected = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => EpicChestOpeningDialog(
+        payload: ChestRewardPayload(
+          tier: prevLevel.levelNumber >= 3 ? ChestTier.rainbow : ChestTier.gold,
+          title: KidsStateManager.instance.personalizedMessage(
+            'ISLAND BRIDGE TREASURE! 🎁',
+            greetingPrefix: 'Hooray',
+          ),
+          subtitle: 'Level ${prevLevel.levelNumber} Bridge Milestone',
+          coins: 90,
+          stars: 35,
+          unlockedBadge: 'Island Explorer',
+          alreadyOpened: isOpened,
+        ),
+      ),
+    );
+
+    if (collected == true && !isOpened && mounted) {
+      await KidsStateManager.instance.markChestOpened(prevLevel.levelNumber, 99);
+      await KidsStateManager.instance.addExplorerCoins(90);
+      await KidsStateManager.instance.addStarsToChestPool(35);
+      ref.read(sessionProvider.notifier).awardStars(35);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final session = ref.watch(sessionProvider);
@@ -121,91 +290,73 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
 
     return Scaffold(
       backgroundColor: const Color(0xFFF0F7FF),
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, -3),
-            ),
-          ],
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        child: SafeArea(
-          top: false,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
-            children: [
-              _buildBottomNavTab(
-                icon: Icons.map_rounded,
-                label: 'Map',
-                isActive: true,
-                onTap: () {},
-              ),
-              _buildBottomNavTab(
-                icon: Icons.sports_esports_rounded,
-                label: 'Games',
-                isActive: false,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const KidsGamesHubScreen(),
-                    ),
-                  );
-                },
-              ),
-              _buildBottomNavTab(
-                icon: Icons.palette_rounded,
-                label: 'My Explorer',
-                isActive: false,
-                onTap: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (_) => const KidsLeoWardrobeScreen(),
-                    ),
-                  );
-                },
-              ),
-              _buildBottomNavTab(
-                icon: Icons.lock_rounded,
-                label: 'Parents',
-                isActive: false,
-                onTap: _showParentalGateModal,
-              ),
-            ],
-          ),
-        ),
-      ),
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFFFFBA20)),
-              ),
-            )
+          ? const AcademyLoadingSkeleton(label: 'Charting Phonics Island...')
           : Stack(
               children: [
-                // 1. Phonics Island Map with Level 1 Pin
-                FullScreenScrollableMap(
-                  mapAsset: 'assets/images/kids_map.png',
-                  levels: _levels,
-                  currentLevelNumber: currentLevel,
-                  trackType: PinTrackType.kids,
-                  isAdmin: isAdmin,
-                  onLevelTapped: _onLevelTapped,
-                  topHud: KidsTopHud(
-                    stars: stars,
-                    streakDays: 5,
-                    showBackButton: true,
-                    showParentsButton: true,
-                    onParentsTap: _showParentalGateModal,
-                    onBackTap: () => Navigator.of(context).pop(),
-                  ),
+                // 1. Phonics Island Map: ALWAYS Starts at Level 1 at bottom, with scroll-linked fog above!
+                ValueListenableBuilder<int>(
+                  valueListenable: KidsStateManager.instance.revision,
+                  builder: (context, _, __) {
+                    final savedLoc = KidsStateManager.instance.getLastSavedLocation();
+                    return FullScreenScrollableMap(
+                      mapAsset: 'assets/images/kids_map.png',
+                      levels: _levels,
+                      currentLevelNumber: currentLevel,
+                      initialScrollLevelNumber: 1,
+                      trackType: PinTrackType.kids,
+                      isAdmin: isAdmin,
+                      onLevelTapped: _onLevelTapped,
+                      extraMapChildrenBuilder: (screenW, mapH) =>
+                          _buildBetweenLevelChests(
+                        screenW: screenW,
+                        mapH: mapH,
+                        currentLevel: currentLevel,
+                        isAdmin: isAdmin,
+                      ),
+                      overlayChild: Positioned(
+                        left: 12,
+                        bottom: 16,
+                        child: BuddyThoughtBubbleAnchor(
+                          message: KidsStateManager.instance.personalizedMessage(
+                            'Tap any unlocked island to explore its 8 units, or unlock glowing milestone chests between islands!',
+                          ),
+                          autoHintOnMount: false,
+                        ),
+                      ),
+                      topHud: KidsTopHud(
+                        stars: stars,
+                        coins: KidsStateManager.instance.getExplorerCoins(),
+                        streakDays: user?.streak ?? 5,
+                        resumeLabel: savedLoc?.label,
+                        onResumeTap: savedLoc != null
+                            ? () => _handleQuickResume(savedLoc)
+                            : null,
+                        onStarsTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const KidsProgressJournalScreen(),
+                          ),
+                        ),
+                        onCoinsTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const KidsLeoWardrobeScreen(),
+                          ),
+                        ),
+                        onJournalTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => const KidsProgressJournalScreen(),
+                          ),
+                        ),
+                        showBackButton: true,
+                        showParentsButton: true,
+                        onParentsTap: _showParentalGateModal,
+                        onBackTap: () => Navigator.of(context).pop(),
+                      ),
+                    );
+                  },
                 ),
 
-                // 2. Realistic Fog / Cloud Dissolve Reveal Layer
+                // 2. Brief Smooth Entrance Mist Overlay
                 AnimatedBuilder(
                   animation: _fogController,
                   builder: (context, _) {
@@ -216,7 +367,7 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                       child: IgnorePointer(
                         child: CustomPaint(
                           painter: _RealisticIslandFogPainter(
-                            opacity: opacity,
+                            opacity: opacity * 0.45,
                             disperseProgress: _fogDisperse.value,
                           ),
                         ),
@@ -226,61 +377,6 @@ class _KidsMapScreenState extends ConsumerState<KidsMapScreen>
                 ),
               ],
             ),
-    );
-  }
-
-  Widget _buildBottomNavTab({
-    String? assetPath,
-    required IconData icon,
-    required String label,
-    required bool isActive,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: () {
-        try {
-          HapticFeedback.lightImpact();
-        } catch (_) {}
-        onTap();
-      },
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            decoration: BoxDecoration(
-              color: isActive ? const Color(0xFFFEF3C7) : Colors.transparent,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: assetPath != null
-                ? Image.asset(
-                    assetPath,
-                    width: 28,
-                    height: 28,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Icon(
-                      icon,
-                      size: 24,
-                      color: isActive ? KidsClayTheme.speakingOrangeLip : const Color(0xFF64748B),
-                    ),
-                  )
-                : Icon(
-                    icon,
-                    size: 24,
-                    color: isActive ? KidsClayTheme.speakingOrangeLip : const Color(0xFF64748B),
-                  ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: GoogleFonts.fredoka(
-              fontSize: 11,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
-              color: isActive ? KidsClayTheme.textCocoaDark : const Color(0xFF64748B),
-            ),
-          ),
-        ],
-      ),
     );
   }
 

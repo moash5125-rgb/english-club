@@ -1,46 +1,153 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
-  <meta name="description" content="A new Flutter project.">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Oxford &amp; Cambridge Salon - Gamified interactive English learning adventure for Kids, Youth, and Adults.">
+  <meta name="theme-color" content="#4FC3F7">
 
-  <!-- iOS meta tags & icons -->
+  <!-- iOS / Mobile PWA meta tags & icons -->
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="english_academy_app">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="English Academy">
   <link rel="apple-touch-icon" href="icons/Icon-192.png">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="favicon.png"/>
-
-  <title>english_academy_app</title>
+  <!-- Favicon & Manifest -->
+  <link rel="icon" type="image/png" href="favicon.png">
   <link rel="manifest" href="manifest.json">
+
+  <title>Oxford &amp; Cambridge Salon - English Academy</title>
+
+  <!-- Inline critical CSS for instant LCP splash while Flutter engine boots -->
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background-color: #FFF8EC;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+    }
+
+    .pwa-splash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background-color: #FFF8EC;
+      color: #3E2723;
+      z-index: 9999;
+      transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pwa-splash.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .pwa-logo-ring {
+      width: 76px;
+      height: 76px;
+      border-radius: 24px;
+      background-color: #4FC3F7;
+      border: 4px solid #FFFFFF;
+      box-shadow: 0 8px 0 #0277BD;
+      display: grid;
+      place-items: center;
+    }
+
+    .pwa-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .pwa-status {
+      margin: 0;
+      font-size: 14px;
+      color: #5D4037;
+    }
+
+    .pwa-install-btn {
+      margin-top: 6px;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 14px;
+      background-color: #58CC02;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 4px 0 #3F9A00;
+      cursor: pointer;
+    }
+  </style>
 </head>
 <body>
-  <!--
-    You can customize the "flutter_bootstrap.js" script.
-    This is useful to provide a custom configuration to the Flutter loader
-    or to give the user feedback during the initialization process.
+  <main id="pwa-splash" class="pwa-splash" role="status" aria-live="polite">
+    <div class="pwa-logo-ring" aria-hidden="true">
+      <img src="icons/Icon-192.png" alt="" width="56" height="56" fetchpriority="high">
+    </div>
+    <h1 class="pwa-title">English Academy</h1>
+    <p class="pwa-status">Loading your island adventure...</p>
+    <button id="pwa-install-btn" class="pwa-install-btn" type="button" hidden>Install App</button>
+  </main>
 
-    For more details:
-    * https://docs.flutter.dev/platform-integration/web/initialization
-  -->
+  <script type="module">
+    const splash = document.getElementById("pwa-splash");
+    const installButton = document.getElementById("pwa-install-btn");
+    const supportsWebInstall = typeof Navigator.prototype.install === "function";
+    let deferredInstallPrompt;
+
+    if (supportsWebInstall) {
+      installButton.hidden = false;
+    }
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      if (!supportsWebInstall) {
+        installButton.hidden = false;
+      }
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (installButton.getAttribute("aria-disabled") === "true") {
+        return;
+      }
+      installButton.setAttribute("aria-disabled", "true");
+      try {
+        if (supportsWebInstall) {
+          await navigator.install();
+          installButton.hidden = true;
+        } else if (deferredInstallPrompt) {
+          const promptEvent = deferredInstallPrompt;
+          deferredInstallPrompt = undefined;
+          await promptEvent.prompt();
+          await promptEvent.userChoice;
+          installButton.hidden = true;
+        }
+      } catch (error) {
+        if (error && error.name !== "AbortError") {
+          console.error(error);
+        }
+      } finally {
+        installButton.removeAttribute("aria-disabled");
+      }
+    });
+
+    window.addEventListener("flutter-first-frame", () => {
+      if (!splash) return;
+      splash.classList.add("is-hidden");
+      window.setTimeout(() => splash.remove(), 320);
+    }, { once: true });
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

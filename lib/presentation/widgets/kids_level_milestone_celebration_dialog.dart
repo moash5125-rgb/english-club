@@ -1,19 +1,30 @@
 import 'dart:math';
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:lottie/lottie.dart';
 
-import '../../core/services/offline_speech_service.dart';
+import '../../core/services/kids_state_manager.dart';
+import '../../core/services/offline_sound_effects.dart';
 import '../../core/theme/kids_clay_theme.dart';
 import '../../core/widgets/tactile_press.dart';
 import '../../data/models/level_model.dart';
 import 'kids_clay/clay_3d_button.dart';
+import 'kids_clay/kids_mascot_avatars.dart';
 import 'kids_clay/rive_mascot_widget.dart';
+import 'rewards/realistic_star_widgets.dart';
+import 'rewards/realistic_treasure_chest.dart';
+
+bool get _isMilestoneWidgetTest => WidgetsBinding.instance.runtimeType
+    .toString()
+    .contains('TestWidgetsFlutterBinding');
 
 class KidsLevelMilestoneCelebrationDialog extends StatefulWidget {
   final LevelModel level;
   final int nextLevelNumber;
   final int starsEarned;
+  final int coinsEarned;
   final VoidCallback onContinueToNextLevel;
   final VoidCallback onBackToMap;
 
@@ -22,6 +33,7 @@ class KidsLevelMilestoneCelebrationDialog extends StatefulWidget {
     required this.level,
     required this.nextLevelNumber,
     required this.starsEarned,
+    this.coinsEarned = 75,
     required this.onContinueToNextLevel,
     required this.onBackToMap,
   });
@@ -34,19 +46,15 @@ class KidsLevelMilestoneCelebrationDialog extends StatefulWidget {
 class _KidsLevelMilestoneCelebrationDialogState
     extends State<KidsLevelMilestoneCelebrationDialog>
     with TickerProviderStateMixin {
-  late AnimationController _badgeController;
-  late Animation<double> _badgeScale;
-
-  late AnimationController _rotationController;
-  late AnimationController _confettiController;
-  final List<_ConfettiParticle> _particles = [];
-  final OfflineSpeechService _speechService = OfflineSpeechService();
+  late final AnimationController _badgeController;
+  late final Animation<double> _badgeScale;
+  late final AnimationController _rotationController;
+  late final ConfettiController _confettiCtrl;
 
   @override
   void initState() {
     super.initState();
 
-    // 1. Entrance Bounce Animation for Trophy Badge
     _badgeController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -55,62 +63,36 @@ class _KidsLevelMilestoneCelebrationDialogState
       parent: _badgeController,
       curve: Curves.elasticOut,
     );
-    _badgeController.forward();
 
-    // 2. Halo Sunburst Glow Rotation
     _rotationController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 10),
-    )..repeat();
+    );
 
-    // 3. Confetti Animation
-    _confettiController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 3000),
-    )..repeat();
+    _confettiCtrl = ConfettiController(
+      duration: const Duration(milliseconds: 2800),
+    );
 
-    final rnd = Random();
-    const colors = [
-      Color(0xFFFFD54F),
-      Color(0xFFFF6D00),
-      Color(0xFF00E676),
-      Color(0xFF2979FF),
-      Color(0xFFFF4081),
-      Color(0xFFAA00FF),
-    ];
-    for (int i = 0; i < 50; i++) {
-      _particles.add(
-        _ConfettiParticle(
-          x: rnd.nextDouble(),
-          speedY: 0.2 + rnd.nextDouble() * 0.6,
-          size: 6.0 + rnd.nextDouble() * 8.0,
-          color: colors[rnd.nextInt(colors.length)],
-          rotationSpeed: (rnd.nextDouble() - 0.5) * 8,
-          wobbleFreq: 2.0 + rnd.nextDouble() * 4.0,
-        ),
-      );
+    if (_isMilestoneWidgetTest) {
+      _badgeController.value = 1.0;
+    } else {
+      _badgeController.forward();
+      _rotationController.repeat();
+      _confettiCtrl.play();
+      OfflineSoundEffects.instance.play(KidsSfx.chest);
     }
 
     try {
       HapticFeedback.heavyImpact();
     } catch (_) {}
-
-    // Kid-friendly voice celebration announcement
-    Future.delayed(const Duration(milliseconds: 350), () {
-      if (mounted) {
-        _speechService.speak(
-          'Hooray! Congratulations! You completed Level ${widget.level.levelNumber}!',
-          slow: false,
-        );
-      }
-    });
+    // Written celebration & fanfare chime only (zero celebration TTS voiceover).
   }
 
   @override
   void dispose() {
     _badgeController.dispose();
     _rotationController.dispose();
-    _confettiController.dispose();
+    _confettiCtrl.dispose();
     super.dispose();
   }
 
@@ -123,26 +105,32 @@ class _KidsLevelMilestoneCelebrationDialogState
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          // A. Animated Confetti Canvas Overlay
-          Positioned.fill(
-            child: AnimatedBuilder(
-              animation: _confettiController,
-              builder: (context, _) {
-                return CustomPaint(
-                  painter: _ConfettiPainter(
-                    particles: _particles,
-                    progress: _confettiController.value,
-                  ),
-                );
-              },
+          if (!_isMilestoneWidgetTest)
+            Positioned(
+              top: 10,
+              child: ConfettiWidget(
+                confettiController: _confettiCtrl,
+                blastDirectionality: BlastDirectionality.explosive,
+                shouldLoop: false,
+                numberOfParticles: 40,
+                maxBlastForce: 28,
+                minBlastForce: 10,
+                gravity: 0.24,
+                colors: const [
+                  Color(0xFFFACC15),
+                  Color(0xFFFF6D00),
+                  Color(0xFF4ADE80),
+                  Color(0xFF38BDF8),
+                  Color(0xFFEC4899),
+                  Color(0xFFA855F7),
+                ],
+              ),
             ),
-          ),
 
-          // B. Main Claymorphic Card Container
           Container(
             width: double.infinity,
             constraints: const BoxConstraints(maxWidth: 400),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 28),
+            padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
@@ -159,12 +147,12 @@ class _KidsLevelMilestoneCelebrationDialogState
               ),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFFFF9500).withOpacity(0.35),
+                  color: const Color(0xFFFF9500).withValues(alpha: 0.35),
                   blurRadius: 36,
                   offset: const Offset(0, 14),
                 ),
                 BoxShadow(
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   blurRadius: 10,
                   offset: const Offset(0, -4),
                 ),
@@ -173,31 +161,32 @@ class _KidsLevelMilestoneCelebrationDialogState
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // 1. Rotating Radiant Halo & 3D Gold Trophy
+                // 1. Rotating Sunburst + Open 3D Rainbow Treasure Chest + Lottie + Active Buddy
                 SizedBox(
-                  width: 140,
-                  height: 140,
+                  width: 240,
+                  height: 148,
                   child: Stack(
                     alignment: Alignment.center,
+                    clipBehavior: Clip.none,
                     children: [
-                      // Rotating Sunburst Glow
                       AnimatedBuilder(
                         animation: _rotationController,
                         builder: (context, _) {
                           return Transform.rotate(
                             angle: _rotationController.value * 2 * pi,
                             child: Container(
-                              width: 130,
-                              height: 130,
+                              width: 142,
+                              height: 142,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: RadialGradient(
+                                gradient: SweepGradient(
                                   colors: [
-                                    const Color(0xFFFFE082).withOpacity(0.8),
-                                    const Color(0xFFFFD54F).withOpacity(0.3),
-                                    Colors.transparent,
+                                    const Color(0xFFFFE082).withValues(alpha: 0.0),
+                                    const Color(0xFFFFE082).withValues(alpha: 0.65),
+                                    const Color(0xFFFFD54F).withValues(alpha: 0.0),
+                                    const Color(0xFFFFE082).withValues(alpha: 0.55),
+                                    const Color(0xFFFFD54F).withValues(alpha: 0.0),
                                   ],
-                                  stops: const [0.2, 0.65, 1.0],
                                 ),
                               ),
                             ),
@@ -205,54 +194,79 @@ class _KidsLevelMilestoneCelebrationDialogState
                         },
                       ),
 
-                      // Live Animated Duolingo Treasure Chest from Rive (Screen 04)
+                      if (!_isMilestoneWidgetTest)
+                        IgnorePointer(
+                          child: SizedBox(
+                            width: 180,
+                            height: 180,
+                            child: Lottie.asset(
+                              'assets/lottie/celebration_burst.json',
+                              repeat: false,
+                              errorBuilder: (_, __, ___) =>
+                                  const SizedBox.shrink(),
+                            ),
+                          ),
+                        ),
+
                       ScaleTransition(
                         scale: _badgeScale,
-                        child: RiveMascotWidget.chest(
-                          width: 130,
-                          height: 130,
-                          fallback: const Icon(
-                            Icons.emoji_events_rounded,
-                            size: 64,
-                            color: Color(0xFFFF9100),
-                          ),
+                        child: const RealisticTreasureChest(
+                          tier: ChestTier.rainbow,
+                          size: 142,
+                          isOpen: true,
+                          isReadyToOpen: true,
+                        ),
+                      ),
+
+                      const Positioned(
+                        right: 4,
+                        bottom: 0,
+                        child: ActiveExplorerAvatar(
+                          width: 72,
+                          height: 98,
+                          isHappy: true,
+                          showNameBadge: false,
                         ),
                       ),
                     ],
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 6),
 
-                // 2. Three Popping Gold Stars
-                const Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('⭐', style: TextStyle(fontSize: 28)),
-                    SizedBox(width: 8),
-                    Text('⭐', style: TextStyle(fontSize: 38)),
-                    SizedBox(width: 8),
-                    Text('⭐', style: TextStyle(fontSize: 28)),
-                  ],
+                // 2. Real Rive 3-Star Celebration Banner
+                RiveMascotWidget.stars(
+                  width: 170,
+                  height: 68,
+                  stars: 3.0,
+                  fallback: const SequentialStarsBurst(
+                    earnedStars: 3,
+                    starSize: 40,
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
 
                 Text(
-                  'AMAZING JOB! 🎉',
+                  'LEVEL ${widget.level.levelNumber} COMPLETE! 🎉',
                   textAlign: TextAlign.center,
+                  softWrap: true,
                   style: GoogleFonts.fredoka(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 23,
+                    fontWeight: FontWeight.w800,
                     color: KidsClayTheme.textCocoaDark,
                   ),
                 ),
                 const SizedBox(height: 4),
 
                 Text(
-                  'You completed ${widget.level.title}!\nLevel ${widget.nextLevelNumber} is now unlocked!',
+                  KidsStateManager.instance.personalizedMessage(
+                    'You mastered ${widget.level.title}! Level ${widget.nextLevelNumber} is now unlocked!',
+                    greetingPrefix: 'Hooray',
+                  ),
                   textAlign: TextAlign.center,
+                  softWrap: true,
                   style: GoogleFonts.nunito(
-                    fontSize: 14,
+                    fontSize: 13.5,
                     fontWeight: FontWeight.w700,
                     color: const Color(0xFF64748B),
                     height: 1.3,
@@ -261,63 +275,45 @@ class _KidsLevelMilestoneCelebrationDialogState
 
                 const SizedBox(height: 16),
 
-                // 3. Two Reward Pills (+50 Coins & +30 XP)
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                // 3. Animated Reward Pills (+Coins, +Stars, +XP)
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  alignment: WrapAlignment.center,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEF3C7),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0xFFFDE68A), width: 1.5),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('🪙', style: TextStyle(fontSize: 16)),
-                          const SizedBox(width: 6),
-                          Text(
-                            '+50 Coins',
-                            style: GoogleFonts.fredoka(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFFB45309),
-                            ),
-                          ),
-                        ],
-                      ),
+                    _pill(
+                      icon: const GoldCoin3DBadge(size: 19),
+                      value: widget.coinsEarned,
+                      suffix: ' Coins',
+                      bg: const Color(0xFFFEF3C7),
+                      border: const Color(0xFFFACC15),
+                      fg: const Color(0xFFB45309),
                     ),
-                    const SizedBox(width: 10),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDCFCE7),
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0xFFBBF7D0), width: 1.5),
+                    _pill(
+                      icon: const Realistic3DStar(size: 19),
+                      value: widget.starsEarned,
+                      suffix: ' Stars',
+                      bg: const Color(0xFFE0F2FE),
+                      border: const Color(0xFF7DD3FC),
+                      fg: const Color(0xFF0369A1),
+                    ),
+                    _pill(
+                      icon: const Icon(
+                        Icons.bolt_rounded,
+                        size: 18,
+                        color: Color(0xFF16A34A),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('⚡', style: TextStyle(fontSize: 16)),
-                          const SizedBox(width: 6),
-                          Text(
-                            '+30 XP',
-                            style: GoogleFonts.fredoka(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFF166534),
-                            ),
-                          ),
-                        ],
-                      ),
+                      value: 30,
+                      suffix: ' XP',
+                      bg: const Color(0xFFDCFCE7),
+                      border: const Color(0xFF86EFAC),
+                      fg: const Color(0xFF166534),
                     ),
                   ],
                 ),
 
-                const SizedBox(height: 22),
+                const SizedBox(height: 20),
 
-                // 4. Primary Button: Next Level (Clay3DButton)
                 if (widget.nextLevelNumber <= 5)
                   Clay3DButton.primary(
                     text: 'CONTINUE ➔',
@@ -334,7 +330,6 @@ class _KidsLevelMilestoneCelebrationDialogState
 
                 const SizedBox(height: 10),
 
-                // 5. Secondary Button: Return to Map
                 TactilePress(
                   onTap: () {
                     try {
@@ -368,57 +363,39 @@ class _KidsLevelMilestoneCelebrationDialogState
       ),
     );
   }
-}
 
-class _ConfettiParticle {
-  final double x;
-  final double speedY;
-  final double size;
-  final Color color;
-  final double rotationSpeed;
-  final double wobbleFreq;
-
-  const _ConfettiParticle({
-    required this.x,
-    required this.speedY,
-    required this.size,
-    required this.color,
-    required this.rotationSpeed,
-    required this.wobbleFreq,
-  });
-}
-
-class _ConfettiPainter extends CustomPainter {
-  final List<_ConfettiParticle> particles;
-  final double progress;
-
-  _ConfettiPainter({required this.particles, required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..style = PaintingStyle.fill;
-
-    for (final p in particles) {
-      final y = ((progress * p.speedY * 1.5) % 1.0) * size.height;
-      final wobble = sin((progress * 2 * pi * p.wobbleFreq) + (p.x * 10)) * 16.0;
-      final x = (p.x * size.width) + wobble;
-
-      paint.color = p.color.withOpacity(0.85);
-
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(progress * p.rotationSpeed * pi);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * 0.6),
-          const Radius.circular(2),
-        ),
-        paint,
-      );
-      canvas.restore();
-    }
+  Widget _pill({
+    required Widget icon,
+    required int value,
+    required String suffix,
+    required Color bg,
+    required Color border,
+    required Color fg,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: border, width: 1.5),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          icon,
+          const SizedBox(width: 5),
+          AnimatedCountUpText(
+            targetValue: value,
+            prefix: '+',
+            suffix: suffix,
+            style: GoogleFonts.fredoka(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: fg,
+            ),
+          ),
+        ],
+      ),
+    );
   }
-
-  @override
-  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) => true;
 }

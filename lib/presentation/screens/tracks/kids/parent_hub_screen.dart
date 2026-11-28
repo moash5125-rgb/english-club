@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/kids_state_manager.dart';
 import '../../../../core/theme/kids_clay_theme.dart';
 import '../../../../core/widgets/tactile_press.dart';
 import '../../../providers/app_providers.dart';
@@ -23,6 +24,9 @@ class _ParentHubScreenState extends ConsumerState<ParentHubScreen> {
     final session = ref.watch(sessionProvider);
     final user = session.user;
     final studentName = user?.fullName ?? user?.username ?? 'Young Explorer';
+    final totalStars = user?.stars ?? 0;
+    final coins = KidsStateManager.instance.getExplorerCoins();
+    final rank = KidsStateManager.instance.getExplorerRank(totalStars);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8FAFC),
@@ -119,9 +123,9 @@ class _ParentHubScreenState extends ConsumerState<ParentHubScreen> {
                       children: [
                         Expanded(
                           child: _buildMetricCard(
-                            emoji: '📚',
-                            title: 'Words Learned',
-                            value: '48 Words',
+                            emoji: '⭐',
+                            title: 'Total Stars',
+                            value: '$totalStars ⭐',
                             color: const Color(0xFFFEF3C7),
                             borderColor: const Color(0xFFFDE68A),
                             textColor: const Color(0xFF92400E),
@@ -130,9 +134,9 @@ class _ParentHubScreenState extends ConsumerState<ParentHubScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildMetricCard(
-                            emoji: '🔥',
-                            title: 'Day Streak',
-                            value: '5 Days',
+                            emoji: '🪙',
+                            title: 'Coins Earned',
+                            value: '$coins 🪙',
                             color: const Color(0xFFFFEDD5),
                             borderColor: const Color(0xFFFED7AA),
                             textColor: const Color(0xFF9A3412),
@@ -141,9 +145,9 @@ class _ParentHubScreenState extends ConsumerState<ParentHubScreen> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _buildMetricCard(
-                            emoji: '⏱️',
-                            title: 'Active Time',
-                            value: '26 Min',
+                            emoji: rank.emoji,
+                            title: 'Rank',
+                            value: rank.title,
                             color: const Color(0xFFDCFCE7),
                             borderColor: const Color(0xFFBBF7D0),
                             textColor: const Color(0xFF166534),

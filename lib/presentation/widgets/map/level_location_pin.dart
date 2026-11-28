@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../../../../data/models/level_model.dart';
+import '../rewards/realistic_treasure_chest.dart';
 
 enum PinTrackType { kids, youth }
 enum PinStatus { locked, active, completed }
@@ -380,27 +381,7 @@ class _LevelLocationPinState extends State<LevelLocationPin>
     required bool isLocked,
     required Color color,
   }) {
-    final baseColor = isLocked
-        ? const Color(0xFFB0BEC5)
-        : (isCompleted ? const Color(0xFF58CC02) : color);
-    final lipColor = isLocked
-        ? const Color(0xFF78909C)
-        : (isCompleted ? const Color(0xFF3F9A00) : const Color(0xFFD95D14));
-
-    // Choose authentic 3D stepping stone asset based on level number
     final levelNum = widget.level.levelNumber;
-    String? stoneAsset;
-    if (levelNum == 1) {
-      stoneAsset = 'assets/images/kids_clay/stepping_stone_1_pink.png';
-    } else if (levelNum == 2) {
-      stoneAsset = 'assets/images/kids_clay/stepping_stone_2_blue.png';
-    } else if (levelNum == 3) {
-      stoneAsset = 'assets/images/kids_clay/stepping_stone_3_green.png';
-    } else if (levelNum == 4) {
-      stoneAsset = 'assets/images/kids_clay/stepping_stone_4_purple.png';
-    } else if (levelNum >= 5) {
-      stoneAsset = 'assets/images/kids_clay/rainbow_chest_3d.png';
-    }
 
     return SizedBox(
       width: 72,
@@ -411,7 +392,7 @@ class _LevelLocationPinState extends State<LevelLocationPin>
           // 3 Floating Gold Stars above completed levels
           if (isCompleted)
             const Padding(
-              padding: EdgeInsets.only(bottom: 2),
+              padding: EdgeInsets.only(bottom: 3),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 mainAxisSize: MainAxisSize.min,
@@ -426,118 +407,73 @@ class _LevelLocationPinState extends State<LevelLocationPin>
             )
           else if (isActive)
             Padding(
-              padding: const EdgeInsets.only(bottom: 2),
+              padding: const EdgeInsets.only(bottom: 3),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFC800),
-                  borderRadius: BorderRadius.circular(10),
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFFFFD54F), Color(0xFFFFB300)],
+                  ),
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: Colors.white, width: 1.2),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFC800).withValues(alpha: 0.6),
+                      color: const Color(0xFFFFB300).withOpacity(0.5),
                       blurRadius: 6,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
                 child: Text(
-                  'START!',
+                  'NOW',
                   style: GoogleFonts.fredoka(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: const Color(0xFF3E2723),
+                    fontSize: 9.5,
+                    fontWeight: FontWeight.w800,
+                    color: const Color(0xFF4E2C00),
                   ),
                 ),
               ),
             )
           else
-            const SizedBox(height: 18),
+            const SizedBox(height: 17),
 
-          // 3D Circular Clay Stepping Stone
-          SizedBox(
-            width: 60,
-            height: 60,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Active Glowing Bloom
-                if (isActive)
-                  Container(
-                    width: 60,
-                    height: 60,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFFFC800).withValues(alpha: 0.75),
-                          blurRadius: 18,
-                          spreadRadius: 4,
-                        ),
-                      ],
-                    ),
-                  ),
+          // 3D Portal Gemstone or Summit Treasure Chest
+          levelNum >= 5
+              ? _buildSummitTreasureChest(isActive: isActive, isLocked: isLocked)
+              : _buildIslandPortalStone(
+                  levelNum: levelNum,
+                  isActive: isActive,
+                  isCompleted: isCompleted,
+                  isLocked: isLocked,
+                  color: color,
+                ),
 
-                // Authentic 3D Stepping Stone Render or Fallback Clay Cap
-                if (stoneAsset != null)
-                  Opacity(
-                    opacity: isLocked ? 0.45 : 1.0,
-                    child: Image.asset(
-                      stoneAsset,
-                      width: 54,
-                      height: 54,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => _buildFallbackClayCap(baseColor, lipColor, isLocked),
-                    ),
-                  )
-                else
-                  _buildFallbackClayCap(baseColor, lipColor, isLocked),
+          const SizedBox(height: 4),
 
-                // Center Icon if locked
-                if (isLocked)
-                  Container(
-                    width: 26,
-                    height: 26,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.black.withValues(alpha: 0.5),
-                    ),
-                    child: const Center(
-                      child: Icon(
-                        Icons.lock_rounded,
-                        size: 15,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 3),
-
-          // Title pill below stepping stone
+          // Sleek Translucent Level Title Badge
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2.5),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2.5),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: isLocked ? const Color(0xCC334155) : Colors.white.withOpacity(0.95),
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isLocked ? const Color(0xFFCBD5E1) : const Color(0xFFFFD54F),
-                width: 1.5,
+                color: isLocked ? const Color(0xFF64748B) : const Color(0xFFFFD54F),
+                width: 1.4,
               ),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
+                  color: Colors.black.withOpacity(0.12),
                   blurRadius: 4,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
             child: Text(
-              'Lv. ${widget.level.levelNumber}',
+              levelNum >= 5 ? 'Summit 👑' : 'Lv. $levelNum',
               style: GoogleFonts.fredoka(
-                fontSize: 11,
+                fontSize: 10.5,
                 fontWeight: FontWeight.w700,
-                color: isLocked ? const Color(0xFF94A3B8) : const Color(0xFF1E293B),
+                color: isLocked ? const Color(0xFFCBD5E1) : const Color(0xFF1E293B),
               ),
             ),
           ),
@@ -546,75 +482,140 @@ class _LevelLocationPinState extends State<LevelLocationPin>
     );
   }
 
-  Widget _buildFallbackClayCap(Color baseColor, Color lipColor, bool isLocked) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Positioned(
-          bottom: 0,
-          child: Container(
+  Widget _buildSummitTreasureChest({required bool isActive, required bool isLocked}) {
+    return SizedBox(
+      width: 64,
+      height: 60,
+      child: RealisticTreasureChest(
+        tier: ChestTier.rainbow,
+        size: 62,
+        isLocked: isLocked,
+        isReadyToOpen: isActive && !isLocked,
+        isOpen: false,
+      ),
+    );
+  }
+
+  Widget _buildIslandPortalStone({
+    required int levelNum,
+    required bool isActive,
+    required bool isCompleted,
+    required bool isLocked,
+    required Color color,
+  }) {
+    final gemGradient = isLocked
+        ? const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF90A4AE), Color(0xFF607D8B), Color(0xFF455A64)],
+          )
+        : (isCompleted
+            ? const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF86EFAC), Color(0xFF22C55E), Color(0xFF15803D)],
+              )
+            : LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color.withOpacity(0.85),
+                  color,
+                  Color.lerp(color, Colors.black, 0.25)!,
+                ],
+              ));
+
+    return Container(
+      width: 58,
+      height: 58,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.28),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+          if (isActive)
+            BoxShadow(
+              color: color.withOpacity(0.75),
+              blurRadius: 18,
+              spreadRadius: 3,
+            ),
+        ],
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Stone 3D Bevel Rim
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: isLocked ? const Color(0xFF78909C) : const Color(0xFF334155),
+              border: Border.all(
+                color: isLocked ? const Color(0xFFCFD8DC) : Colors.white.withOpacity(0.9),
+                width: 2.4,
+              ),
+            ),
+          ),
+
+          // Inner Gemstone Dome
+          Container(
             width: 48,
             height: 48,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: lipColor,
-            ),
-          ),
-        ),
-        Positioned(
-          top: 0,
-          child: Container(
-            width: 48,
-            height: 43,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: baseColor,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  baseColor.withValues(alpha: 0.85),
-                  baseColor,
-                ],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.85),
-                width: 2.2,
-              ),
+              gradient: gemGradient,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 4,
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 3,
                   offset: const Offset(0, 2),
                 ),
               ],
             ),
-            child: Center(
-              child: isLocked
-                  ? const Icon(
-                      Icons.lock_rounded,
-                      size: 18,
-                      color: Colors.white70,
-                    )
-                  : Text(
-                      '${widget.level.levelNumber}',
-                      style: GoogleFonts.fredoka(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w700,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.3),
-                            offset: const Offset(0, 1.5),
-                            blurRadius: 2,
-                          ),
-                        ],
-                      ),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                // Top Gloss Specular Glint
+                Positioned(
+                  top: 4,
+                  left: 8,
+                  child: Container(
+                    width: 14,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.65),
+                      borderRadius: const BorderRadius.all(Radius.elliptical(14, 8)),
                     ),
+                  ),
+                ),
+
+                // Center Content: Level Number or Lock Icon
+                isLocked
+                    ? const Icon(Icons.lock_rounded, size: 20, color: Colors.white70)
+                    : Text(
+                        '$levelNum',
+                        style: GoogleFonts.fredoka(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                          shadows: const [
+                            Shadow(
+                              color: Color(0x66000000),
+                              blurRadius: 0,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                      ),
+              ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

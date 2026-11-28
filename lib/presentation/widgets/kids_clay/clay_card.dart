@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../core/theme/kids_clay_theme.dart';
+import 'clay_pillow_card.dart';
 
-/// Tactile cushioned 3D Clay Card with warm cream surface, layered soft depth,
-/// rounded corners, and optional active glowing ring.
+/// Tactile cushioned 3D Clay Card backed by [ClayPillowCard] so every card in Kids Track
+/// renders with warm puffy cream highlights, inner nest softness, and rounded 3D depth.
 class ClayCard extends StatelessWidget {
   final Widget child;
   final Color surfaceColor;
@@ -33,29 +34,23 @@ class ClayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget cardContent = Container(
+    final card = ClayPillowCard(
       width: width,
       height: height,
-      margin: margin,
+      borderRadius: borderRadius,
       padding: padding,
-      decoration: KidsClayTheme.clayCardDecoration(
-        surfaceColor: surfaceColor,
-        borderColor: borderColor,
-        radius: borderRadius,
-        hasActiveGlow: hasActiveGlow,
-        glowColor: glowColor,
-      ),
+      glowMode: hasActiveGlow
+          ? (glowColor == KidsClayTheme.actionGreen
+              ? ClayPillowGlow.rainbow
+              : ClayPillowGlow.gold)
+          : ClayPillowGlow.none,
+      onTap: onTap,
       child: child,
     );
 
-    if (onTap != null) {
-      return GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: cardContent,
-      );
+    if (margin != null) {
+      return Padding(padding: margin!, child: card);
     }
-
-    return cardContent;
+    return card;
   }
 }

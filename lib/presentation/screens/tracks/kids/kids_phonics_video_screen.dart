@@ -4,9 +4,12 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/kids_state_manager.dart';
 import '../../../../core/services/offline_speech_service.dart';
 import '../../../../core/widgets/tactile_press.dart';
+import '../../../../data/models/kids_unit_model.dart';
 import '../../../../data/models/level_model.dart';
+import '../../../widgets/kids_clay/clay_pillow_card.dart';
 import '../../../widgets/living_kids_background.dart';
 
 class PhonicsShowcaseGroup {
@@ -39,10 +42,14 @@ class PhonicsShowcaseCard {
 
 class KidsPhonicsVideoScreen extends ConsumerStatefulWidget {
   final LevelModel level;
+  final KidsUnitSpec? unit;
+  final int? initialGroupIndex;
 
   const KidsPhonicsVideoScreen({
     super.key,
     required this.level,
+    this.unit,
+    this.initialGroupIndex,
   });
 
   @override
@@ -69,6 +76,13 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
     super.initState();
     _initGroupsData();
 
+    final lvl = widget.level.levelNumber;
+    final savedGrp = widget.unit != null
+        ? (widget.initialGroupIndex ?? 0)
+        : (widget.initialGroupIndex ??
+            KidsStateManager.instance.getActivityIndex(lvl, 'videos'));
+    _currentGroupIndex = savedGrp.clamp(0, _groups.length - 1);
+
     _cardTransitionController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
@@ -86,7 +100,20 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
     );
 
     _cardTransitionController.forward();
-    _startCurrentItemCycle();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _saveVideoResumeLocation();
+      _startCurrentItemCycle();
+    });
+  }
+
+  void _saveVideoResumeLocation() {
+    final lvl = widget.level.levelNumber;
+    KidsStateManager.instance.setLastLocation(
+      levelNumber: lvl,
+      activityType: 'videos',
+      itemIndex: _currentGroupIndex,
+      label: 'Lv.$lvl TV ${_groups[_currentGroupIndex].soundSymbol}',
+    );
   }
 
   @override
@@ -98,6 +125,29 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
   }
 
   void _initGroupsData() {
+    final unit = widget.unit;
+    if (unit != null && unit.speakingWords.isNotEmpty) {
+      _groups = [
+        PhonicsShowcaseGroup(
+          soundSymbol: unit.title,
+          soundNameAr: 'Unit ${unit.unitNumber} • ${unit.subtitle}',
+          items: unit.speakingWords.map((sw) {
+            final raw = (sw['word'] ?? 'WORD').trim();
+            final cap = raw.length > 1
+                ? '${raw[0].toUpperCase()}${raw.substring(1).toLowerCase()}'
+                : raw.toUpperCase();
+            final ph = (sw['phonics'] ?? cap).trim();
+            return PhonicsShowcaseCard(
+              word: cap,
+              imagePath: sw['image'] ?? 'assets/phonics/items/${raw.toLowerCase()}.png',
+              speechSentence: '$ph makes $cap',
+              emoji: sw['emoji'] ?? '🌟',
+            );
+          }).toList(),
+        ),
+      ];
+      return;
+    }
     final lvl = widget.level.levelNumber;
     if (lvl == 2) {
       _groups = const [
@@ -339,38 +389,38 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
   Future<void> _runPacedAudioCycle(
       PhonicsShowcaseGroup group, PhonicsShowcaseCard currentCard) async {
     final lvl = widget.level.levelNumber;
+    final int cycleGroup = _currentGroupIndex;
+    final int cycleCard = _currentCardIndex;
+
     try {
       if (lvl == 1) {
-        // Level 1: Letter name -> pause 650ms -> word -> pause 500ms -> repeat word!
         final letter = group.soundSymbol.isNotEmpty
             ? group.soundSymbol[0]
             : group.soundSymbol;
-        await _speechService.speak(letter, slow: true);
-        await Future.delayed(const Duration(milliseconds: 650));
-        if (!mounted) return;
-        await _speechService.speak(currentCard.word, slow: true);
-        await Future.delayed(const Duration(milliseconds: 500));
-        if (!mounted) return;
-        await _speechService.speak(currentCard.word, slow: false);
+        await _speechService.speakSequence(
+          [letter, currentCard.word, currentCard.word],
+          slowFirst: true,
+          pauseBetweenMs: 420,
+        );
       } else {
-        // Levels 2-5: Speak ONLY the sound chunk for this specific word!
         final chunk = _extractSoundChunk(group, currentCard);
-        await _speechService.speak(chunk, slow: true);
-        await Future.delayed(const Duration(milliseconds: 650));
-        if (!mounted) return;
-        await _speechService.speak(currentCard.word, slow: true);
-        await Future.delayed(const Duration(milliseconds: 500));
-        if (!mounted) return;
-        await _speechService.speak(currentCard.word, slow: false);
+        await _speechService.speakSequence(
+          [chunk, currentCard.word, currentCard.word],
+          slowFirst: true,
+          pauseBetweenMs: 420,
+        );
       }
     } catch (_) {}
 
-    if (!mounted) return;
+    if (!mounted || _currentGroupIndex != cycleGroup || _currentCardIndex != cycleCard) {
+      return;
+    }
 
-    // Full 3-second display pause for child to comfortably absorb and repeat!
+    // Display pause for child to comfortably absorb and repeat!
     if (_isPlaying) {
-      _autoPlayTimer = Timer(const Duration(milliseconds: 3000), () {
+      _autoPlayTimer = Timer(const Duration(milliseconds: 2400), () {
         if (!mounted || !_isPlaying) return;
+        if (_currentGroupIndex != cycleGroup || _currentCardIndex != cycleCard) return;
         _advanceToNextCard();
       });
     }
@@ -392,22 +442,26 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
 
   void _animateToCard(int nextIndex) {
     _autoPlayTimer?.cancel();
+    _speechService.stopTts();
     _cardTransitionController.reset();
     setState(() {
       _currentCardIndex = nextIndex;
     });
     _cardTransitionController.forward();
+    _saveVideoResumeLocation();
     _startCurrentItemCycle();
   }
 
   void _animateToGroup(int nextGroupIndex) {
     _autoPlayTimer?.cancel();
+    _speechService.stopTts();
     _cardTransitionController.reset();
     setState(() {
       _currentGroupIndex = nextGroupIndex;
       _currentCardIndex = 0;
     });
     _cardTransitionController.forward();
+    _saveVideoResumeLocation();
     _startCurrentItemCycle();
   }
 
@@ -459,33 +513,42 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
                     ),
 
                     // Title pill
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF3B82F6).withOpacity(0.12),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                        border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(Icons.movie_filter_rounded, size: 18, color: Color(0xFFFF9500)),
-                          const SizedBox(width: 6),
-                          Text(
-                            'PHONICS THEATER 🎬',
-                            style: GoogleFonts.fredoka(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: const Color(0xFFE65100),
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFF3B82F6).withOpacity(0.12),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                              border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.movie_filter_rounded, size: 18, color: Color(0xFFFF9500)),
+                                const SizedBox(width: 6),
+                                Text(
+                                  'PHONICS THEATER 🎬',
+                                  style: GoogleFonts.fredoka(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: const Color(0xFFE65100),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
 
@@ -501,6 +564,7 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
                             _startCurrentItemCycle();
                           } else {
                             _autoPlayTimer?.cancel();
+                            _speechService.stopTts();
                           }
                         });
                       },
@@ -532,48 +596,44 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
 
               const SizedBox(height: 6),
 
-              // 2. Sound Symbol Center Stage
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.92),
-                  borderRadius: BorderRadius.circular(24),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF9500).withOpacity(0.18),
-                      blurRadius: 16,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                  border: Border.all(color: const Color(0xFFFFE082), width: 2),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      group.soundSymbol,
-                      style: GoogleFonts.fredoka(
-                        fontSize: 34,
-                        fontWeight: FontWeight.w900,
-                        color: const Color(0xFFFF6584),
+              // 2. Sound Symbol Center Stage (Cushioned Pillow Card + Puffy Sound Letters)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: ClayPillowCard(
+                  borderRadius: 24,
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  glowMode: ClayPillowGlow.gold,
+                  showInnerNest: false,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: ClayPuffyLetter(
+                          text: group.soundSymbol,
+                          fontSize: 28,
+                          colors: const [Color(0xFFFF6584), Color(0xFFEA580C)],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      group.soundNameAr,
-                      style: GoogleFonts.fredoka(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF475569),
+                      const SizedBox(height: 2),
+                      Text(
+                        group.soundNameAr,
+                        textAlign: TextAlign.center,
+                        softWrap: true,
+                        style: GoogleFonts.fredoka(
+                          fontSize: 13.0,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF5A3515),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
 
               const SizedBox(height: 14),
 
-              // 3. The Animated Showcase Video Theater Card (Centered Stage)
+              // 3. The Animated Showcase Video Theater Card (Cushioned 3D Pillow Stage)
               Expanded(
                 child: Center(
                   child: Padding(
@@ -589,134 +649,127 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
                             } catch (_) {}
                             _runPacedAudioCycle(group, item);
                           },
-                          child: Container(
-                            width: double.infinity,
+                          child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 380, maxHeight: 420),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(32),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF3B82F6).withOpacity(0.16),
-                                  blurRadius: 26,
-                                  offset: const Offset(0, 12),
-                                ),
-                                BoxShadow(
-                                  color: Colors.white.withOpacity(0.9),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, -3),
-                                ),
-                              ],
-                              border: Border.all(color: const Color(0xFFFFD54F), width: 3.0),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(29),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  // Picture Stage
-                                  Expanded(
-                                    flex: 6,
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        // Ambient Glow Circle
-                                        Container(
-                                          width: 200,
-                                          height: 200,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            gradient: RadialGradient(
-                                              colors: [
-                                                const Color(0xFFFFE082).withOpacity(0.35),
-                                                Colors.transparent,
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-
-                                        // The Image
-                                        Padding(
-                                          padding: const EdgeInsets.all(22.0),
-                                          child: Image.asset(
-                                            item.imagePath,
-                                            fit: BoxFit.contain,
-                                            errorBuilder: (_, __, ___) => Center(
-                                              child: Text(
-                                                item.emoji,
-                                                style: const TextStyle(fontSize: 90),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-
-                                        // Audio Speak Pill
-                                        Positioned(
-                                          top: 14,
-                                          right: 14,
-                                          child: Container(
-                                            width: 36,
-                                            height: 36,
+                            child: ClayPillowCard(
+                              width: double.infinity,
+                              borderRadius: 32,
+                              padding: EdgeInsets.zero,
+                              glowMode: ClayPillowGlow.gold,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(29),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    // Picture Stage
+                                    Expanded(
+                                      flex: 6,
+                                      child: Stack(
+                                        alignment: Alignment.center,
+                                        children: [
+                                          // Ambient Glow Circle
+                                          Container(
+                                            width: 200,
+                                            height: 200,
                                             decoration: BoxDecoration(
                                               shape: BoxShape.circle,
-                                              color: const Color(0xFFFF9500),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: const Color(0xFFFF9500).withOpacity(0.3),
-                                                  blurRadius: 6,
-                                                ),
-                                              ],
-                                            ),
-                                            child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 20),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-
-                                  // Word and Translation Ribbon
-                                  Expanded(
-                                    flex: 3,
-                                    child: Container(
-                                      width: double.infinity,
-                                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFFF8FAFC),
-                                        borderRadius: BorderRadius.vertical(bottom: Radius.circular(29)),
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment: MainAxisAlignment.center,
-                                        children: [
-                                          Text(
-                                            item.word,
-                                            style: GoogleFonts.fredoka(
-                                              fontSize: 34,
-                                              fontWeight: FontWeight.w800,
-                                              color: const Color(0xFF1E293B),
-                                              letterSpacing: 1.0,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Container(
-                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFFEF3C7),
-                                              borderRadius: BorderRadius.circular(10),
-                                            ),
-                                            child: Text(
-                                              'Sound: /${group.soundSymbol}/',
-                                              style: GoogleFonts.fredoka(
-                                                fontSize: 13,
-                                                fontWeight: FontWeight.w700,
-                                                color: const Color(0xFFD97706),
+                                              gradient: RadialGradient(
+                                                colors: [
+                                                  const Color(0xFFFFE082).withOpacity(0.38),
+                                                  Colors.transparent,
+                                                ],
                                               ),
+                                            ),
+                                          ),
+
+                                          // The Zero-Crop Picture
+                                          Padding(
+                                            padding: const EdgeInsets.all(22.0),
+                                            child: Image.asset(
+                                              item.imagePath,
+                                              fit: BoxFit.contain,
+                                              errorBuilder: (_, __, ___) => Center(
+                                                child: Text(
+                                                  item.emoji,
+                                                  style: const TextStyle(fontSize: 90),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+
+                                          // Audio Speak Pill
+                                          Positioned(
+                                            top: 14,
+                                            right: 14,
+                                            child: Container(
+                                              width: 38,
+                                              height: 38,
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                gradient: const LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: [Color(0xFF38BDF8), Color(0xFF0284C7)],
+                                                ),
+                                                boxShadow: [
+                                                  BoxShadow(
+                                                    color: const Color(0xFF0284C7).withOpacity(0.35),
+                                                    blurRadius: 6,
+                                                    offset: const Offset(0, 2),
+                                                  ),
+                                                ],
+                                              ),
+                                              child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 20),
                                             ),
                                           ),
                                         ],
                                       ),
                                     ),
-                                  ),
-                                ],
+
+                                    // Word and Translation Cream Cushion Ribbon
+                                    Expanded(
+                                      flex: 3,
+                                      child: Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFFFFF8EB),
+                                          borderRadius: BorderRadius.vertical(bottom: Radius.circular(29)),
+                                        ),
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: ClayPuffyLetter(
+                                                text: item.word,
+                                                fontSize: 34,
+                                                colors: const [Color(0xFFFF8A65), Color(0xFFEA580C)],
+                                              ),
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Container(
+                                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 3),
+                                              decoration: BoxDecoration(
+                                                color: const Color(0xFFFEF3C7),
+                                                borderRadius: BorderRadius.circular(12),
+                                                border: Border.all(color: const Color(0xFFFDE68A)),
+                                              ),
+                                              child: Text(
+                                                'Sound: /${group.soundSymbol}/',
+                                                style: GoogleFonts.fredoka(
+                                                  fontSize: 13,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: const Color(0xFFB45309),
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -761,38 +814,28 @@ class _KidsPhonicsVideoScreenState extends ConsumerState<KidsPhonicsVideoScreen>
                   itemBuilder: (context, idx) {
                     final g = _groups[idx];
                     final isSelected = idx == _currentGroupIndex;
-                    return InkWell(
-                      onTap: () {
-                        try {
-                          HapticFeedback.selectionClick();
-                        } catch (_) {}
-                        _animateToGroup(idx);
-                      },
-                      borderRadius: BorderRadius.circular(16),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isSelected ? const Color(0xFFFF9500) : Colors.white,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: isSelected ? const Color(0xFFFF9500) : const Color(0xFFE2E8F0),
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: (isSelected ? const Color(0xFFFF9500) : Colors.black).withOpacity(0.08),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 2),
+                      child: ClayPillowCard(
+                        borderRadius: 18,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                        glowMode: isSelected ? ClayPillowGlow.gold : ClayPillowGlow.none,
+                        showInnerNest: false,
+                        tintTop: isSelected ? const Color(0xFFFFD54F) : null,
+                        tintBottom: isSelected ? const Color(0xFFFF9500) : null,
+                        onTap: () {
+                          try {
+                            HapticFeedback.selectionClick();
+                          } catch (_) {}
+                          _animateToGroup(idx);
+                        },
                         child: Center(
                           child: Text(
                             g.soundSymbol,
                             style: GoogleFonts.fredoka(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
-                              color: isSelected ? Colors.white : const Color(0xFF1E293B),
+                              color: isSelected ? Colors.white : const Color(0xFF5A3515),
                             ),
                           ),
                         ),

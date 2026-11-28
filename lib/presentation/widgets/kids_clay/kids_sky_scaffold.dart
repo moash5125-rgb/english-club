@@ -121,24 +121,19 @@ class _DriftingCloudsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final cloudPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85)
+      ..color = Colors.white.withValues(alpha: 0.42)
       ..style = PaintingStyle.fill;
 
     final shadowPaint = Paint()
-      ..color = const Color(0xFFB3E5FC).withValues(alpha: 0.4)
+      ..color = const Color(0xFFB3E5FC).withValues(alpha: 0.22)
       ..style = PaintingStyle.fill;
 
-    // Cloud 1 (Top high)
-    final double x1 = ((progress * size.width * 1.2) % (size.width + 180)) - 90;
-    _drawCloud(canvas, Offset(x1, size.height * 0.08), 44, cloudPaint, shadowPaint);
+    // Gentle clouds resting well below top HUD pills so star/streak chips stay crystal clear!
+    final double x1 = ((progress * size.width * 1.1) % (size.width + 180)) - 90;
+    _drawCloud(canvas, Offset(x1, size.height * 0.19), 24, cloudPaint, shadowPaint);
 
-    // Cloud 2 (Mid-left slower)
-    final double x2 = (((progress * 0.7 + 0.5) * size.width * 1.2) % (size.width + 200)) - 100;
-    _drawCloud(canvas, Offset(x2, size.height * 0.18), 36, cloudPaint, shadowPaint);
-
-    // Cloud 3 (Mid-right higher)
-    final double x3 = (((progress * 0.85 + 0.25) * size.width * 1.2) % (size.width + 220)) - 110;
-    _drawCloud(canvas, Offset(x3, size.height * 0.28), 40, cloudPaint, shadowPaint);
+    final double x2 = (((progress * 0.7 + 0.5) * size.width * 1.1) % (size.width + 200)) - 100;
+    _drawCloud(canvas, Offset(x2, size.height * 0.28), 20, cloudPaint, shadowPaint);
   }
 
   void _drawCloud(Canvas canvas, Offset center, double radius, Paint paint, Paint shadow) {

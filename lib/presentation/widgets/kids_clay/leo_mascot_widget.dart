@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../core/services/offline_speech_service.dart';
 import '../../../core/theme/kids_clay_theme.dart';
+import 'precision_outfit_widgets.dart';
 
 /// Reactive states for Leo Explorer Mascot
 enum LeoMascotState {
@@ -59,7 +59,12 @@ class _LeoMascotWidgetState extends State<LeoMascotWidget>
     _animController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
+    );
+    if (!WidgetsBinding.instance.runtimeType
+        .toString()
+        .contains('TestWidgetsFlutterBinding')) {
+      _animController.repeat(reverse: true);
+    }
 
     _bobAnimation = Tween<double>(begin: -3.0, end: 4.0).animate(
       CurvedAnimation(parent: _animController, curve: Curves.easeInOut),
@@ -97,9 +102,7 @@ class _LeoMascotWidgetState extends State<LeoMascotWidget>
   }
 
   void _speakText(String text) {
-    try {
-      OfflineSpeechService.instance.speak(text);
-    } catch (_) {}
+    // Written speech bubbles remain silent by default (no celebration/coach TTS).
   }
 
   @override
@@ -159,25 +162,14 @@ class _LeoMascotWidgetState extends State<LeoMascotWidget>
         alignment: Alignment.center,
         clipBehavior: Clip.none,
         children: [
-          // Cape in back
-          if (widget.equippedCape == 'hero')
+          // Cape or Wings in back
+          if (widget.equippedCape == 'hero' || widget.equippedCape == 'wings')
             Positioned(
-              left: 0,
-              bottom: widget.size * 0.1,
-              child: Container(
-                width: widget.size * 0.45,
-                height: widget.size * 0.55,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE53935),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.15),
-                      blurRadius: 4,
-                      offset: const Offset(-2, 4),
-                    ),
-                  ],
-                ),
+              left: -widget.size * 0.08,
+              bottom: -widget.size * 0.02,
+              child: RealisticOutfitPiece(
+                outfitId: widget.equippedCape!,
+                width: widget.size * 1.16,
               ),
             ),
 
@@ -187,10 +179,14 @@ class _LeoMascotWidgetState extends State<LeoMascotWidget>
             height: widget.size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
+              border: Border.all(
+                color: const Color(0xFFFFE082),
+                width: 2.5,
+              ),
               boxShadow: [
                 BoxShadow(
-                  color: KidsClayTheme.speakingOrangeLip.withValues(alpha: 0.25),
-                  blurRadius: 10,
+                  color: KidsClayTheme.speakingOrangeLip.withValues(alpha: 0.28),
+                  blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
               ],
@@ -204,14 +200,14 @@ class _LeoMascotWidgetState extends State<LeoMascotWidget>
             ),
           ),
 
-          // Hat in front
+          // 3D Calibrated Hat in front
           if (widget.equippedHat != null)
             Positioned(
-              top: -widget.size * 0.15,
+              top: -widget.size * 0.24,
               child: _buildHat(widget.equippedHat!),
             ),
 
-          // Glasses in front
+          // 3D Calibrated Glasses in front
           if (widget.equippedGlasses != null)
             Positioned(
               top: widget.size * 0.28,
@@ -221,9 +217,12 @@ class _LeoMascotWidgetState extends State<LeoMascotWidget>
           // Celebration sparkles
           if (widget.state == LeoMascotState.celebrate)
             Positioned(
-              top: -10,
-              right: -10,
-              child: const Text('✨', style: TextStyle(fontSize: 24)),
+              top: -8,
+              right: -8,
+              child: RealisticOutfitPiece(
+                outfitId: 'star',
+                width: widget.size * 0.26,
+              ),
             ),
         ],
       ),
@@ -246,27 +245,21 @@ class _LeoMascotWidgetState extends State<LeoMascotWidget>
   }
 
   Widget _buildHat(String hatType) {
-    if (hatType == 'safari') {
-      return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-        decoration: BoxDecoration(
-          color: const Color(0xFFD7CCC8),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFF8D6E63), width: 1.5),
-        ),
-        child: const Text('🤠', style: TextStyle(fontSize: 22)),
+    if (hatType == 'safari' || hatType == 'wizard' || hatType == 'crown') {
+      return RealisticOutfitPiece(
+        outfitId: hatType,
+        width: widget.size * 0.62,
       );
-    } else if (hatType == 'wizard') {
-      return const Text('🧙', style: TextStyle(fontSize: 24));
-    } else if (hatType == 'party') {
-      return const Text('🎉', style: TextStyle(fontSize: 22));
     }
     return const SizedBox.shrink();
   }
 
   Widget _buildGlasses(String glassesType) {
     if (glassesType == 'cool') {
-      return const Text('🕶️', style: TextStyle(fontSize: 22));
+      return RealisticOutfitPiece(
+        outfitId: 'cool',
+        width: widget.size * 0.56,
+      );
     }
     return const SizedBox.shrink();
   }

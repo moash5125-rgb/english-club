@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../../../core/theme/kids_clay_theme.dart';
+import '../rewards/realistic_treasure_chest.dart';
 
-/// Animated Rocket Progress Bar featuring a rainbow gradient fill,
-/// a flying rocket indicator that slides with progress, and a sparkling treasure chest.
+/// Animated Rocket Progress Bar matching Image 3:
+/// Striped rainbow candy progress fill inside a cushioned cream-white groove,
+/// a flying red-gold 3D rocket indicator, and a glowing golden treasure chest.
 class RocketProgressBar extends StatelessWidget {
   final double progress; // 0.0 to 1.0
   final double height;
@@ -17,35 +18,32 @@ class RocketProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final clampedProgress = progress.clamp(0.0, 1.0);
+    final clampedProgress = progress.clamp(0.08, 1.0);
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableWidth = constraints.maxWidth;
-        final trackWidth = (availableWidth - 44).clamp(60.0, double.infinity);
+        final trackWidth = (availableWidth - 42).clamp(60.0, double.infinity);
 
         return SizedBox(
-          height: height + 16,
+          height: height + 20,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.centerLeft,
             children: [
-              // 1. Background Groove
+              // 1. Puffy Cream Groove Track
               Container(
                 width: trackWidth,
                 height: height,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE2E8F0),
+                  color: const Color(0xFFFFF8E8),
                   borderRadius: BorderRadius.circular(height / 2),
-                  border: Border.all(
-                    color: Colors.white,
-                    width: 2.0,
-                  ),
-                  boxShadow: [
+                  border: Border.all(color: Colors.white, width: 2.4),
+                  boxShadow: const [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.08),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
+                      color: Color(0xFF8BB8D8),
+                      offset: Offset(0, 3),
+                      blurRadius: 0,
                     ),
                   ],
                 ),
@@ -62,11 +60,29 @@ class RocketProgressBar extends StatelessWidget {
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
-                              KidsClayTheme.speakingOrange,
-                              KidsClayTheme.treasureGold,
-                              KidsClayTheme.actionGreen,
+                              Color(0xFFFF595E),
+                              Color(0xFFFF924C),
+                              Color(0xFFFFCA3A),
+                              Color(0xFF8AC926),
+                              Color(0xFF1982C4),
                             ],
                           ),
+                        ),
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              top: 2,
+                              left: 4,
+                              right: 4,
+                              height: 4,
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.45),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -74,65 +90,42 @@ class RocketProgressBar extends StatelessWidget {
                 ),
               ),
 
-              // 2. Flying Mini-Rocket Indicator
+              // 2. Flying Rocket Indicator
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 350),
                 curve: Curves.easeOutCubic,
-                left: (clampedProgress * (trackWidth - 24)).clamp(0.0, trackWidth - 24),
-                top: (height - 24) / 2 - 2,
+                left: (clampedProgress * (trackWidth - 26)).clamp(0.0, trackWidth - 26),
                 child: Container(
-                  width: 28,
-                  height: 28,
+                  width: 32,
+                  height: 32,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: Colors.white,
+                    border: Border.all(color: const Color(0xFFFFD54F), width: 2),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
+                        color: const Color(0xFF0284C7).withOpacity(0.28),
                         blurRadius: 6,
-                        offset: const Offset(0, 2),
+                        offset: const Offset(0, 3),
                       ),
                     ],
                   ),
                   child: const Center(
-                    child: Text(
-                      '🚀',
-                      style: TextStyle(fontSize: 16),
-                    ),
+                    child: Text('🚀', style: TextStyle(fontSize: 16)),
                   ),
                 ),
               ),
 
-              // 3. Sparkling Treasure Chest at the end
+              // 3. Glowing Golden Treasure Chest Goal
               Positioned(
                 right: 0,
-                top: (height - 32) / 2,
                 child: GestureDetector(
                   onTap: onChestTap,
-                  child: Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: KidsClayTheme.treasureGold,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Colors.white,
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: KidsClayTheme.treasureGoldLip.withValues(alpha: 0.5),
-                          blurRadius: 8,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Text(
-                        '🎁',
-                        style: TextStyle(fontSize: 20),
-                      ),
-                    ),
+                  child: RealisticTreasureChest(
+                    tier: ChestTier.gold,
+                    size: 38,
+                    isReadyToOpen: progress >= 0.85,
+                    isOpen: progress >= 1.0,
                   ),
                 ),
               ),

@@ -5,10 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/services/offline_speech_service.dart';
+import '../../../../core/services/kids_state_manager.dart';
 import '../../../../core/theme/kids_clay_theme.dart';
+import '../../../../data/models/kids_unit_model.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
 import '../../../widgets/kids_clay/clay_3d_button.dart';
+import '../../../widgets/kids_clay/clay_pillow_card.dart';
 import '../../../widgets/kids_clay/kids_sky_scaffold.dart';
 
 class StoryPageData {
@@ -31,8 +34,15 @@ class StoryPageData {
 
 class KidsStorybookScreen extends ConsumerStatefulWidget {
   final LevelModel? level;
+  final KidsUnitSpec? unit;
+  final int? initialPage;
 
-  const KidsStorybookScreen({super.key, this.level});
+  const KidsStorybookScreen({
+    super.key,
+    this.level,
+    this.unit,
+    this.initialPage,
+  });
 
   @override
   ConsumerState<KidsStorybookScreen> createState() => _KidsStorybookScreenState();
@@ -45,26 +55,53 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
   int _currentPageIndex = 0;
   int _highlightedWordIndex = -1;
   bool _isPlayingNarration = false;
-  Timer? _karaokeTimer;
 
   @override
   void initState() {
     super.initState();
     _initStoryPages();
+    final lvl = widget.level?.levelNumber ?? 1;
+    final savedPage = widget.unit != null
+        ? (widget.initialPage ?? 0)
+        : (widget.initialPage ??
+            KidsStateManager.instance.getLastStoryPageIndex(lvl));
+    _currentPageIndex = savedPage.clamp(0, _pages.length - 1);
   }
 
   @override
   void dispose() {
-    _karaokeTimer?.cancel();
     _speechService.stopTts();
     super.dispose();
   }
 
   void _initStoryPages() {
+    final unit = widget.unit;
+    if (unit != null && unit.speakingWords.isNotEmpty) {
+      final words = unit.speakingWords;
+      _pages = List.generate(words.length, (i) {
+        final sw = words[i];
+        final raw = (sw['word'] ?? 'WORD').trim();
+        final cap = raw.length > 1
+            ? '${raw[0].toUpperCase()}${raw.substring(1).toLowerCase()}'
+            : raw.toUpperCase();
+        final ph = (sw['phonics'] ?? cap).trim();
+        final em = (sw['emoji'] ?? '🌟').trim();
+        final img = sw['image'] ?? 'assets/phonics/items/${raw.toLowerCase()}.png';
+        return StoryPageData(
+          pageNumber: i + 1,
+          title: 'Unit ${unit.unitNumber}: $cap $em',
+          sentence: 'Look at the bright $cap! Remember: $ph helps us read $cap with a smile.',
+          illustrationEmoji: em,
+          imageAsset: img,
+          keyWord: cap,
+        );
+      });
+      return;
+    }
     final lvl = widget.level?.levelNumber ?? 1;
 
     if (lvl == 2) {
-      // Level 2 CVC Story: The Cat and the Jam
+      // Level 2 Short Vowels CVC Story: The Orange Cat
       _pages = const [
         StoryPageData(
           pageNumber: 1,
@@ -97,6 +134,114 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
           illustrationEmoji: '☀️',
           imageAsset: 'assets/phonics/items/sun.png',
           keyWord: 'Sun',
+        ),
+      ];
+    } else if (lvl == 3) {
+      // Level 3 Long Vowels & Magic e Story
+      _pages = const [
+        StoryPageData(
+          pageNumber: 1,
+          title: 'Baking by the Lake',
+          sentence: 'Let us bake a sweet cake beside the blue lake.',
+          illustrationEmoji: '🎂',
+          imageAsset: 'assets/phonics/items/cake.png',
+          keyWord: 'Cake',
+        ),
+        StoryPageData(
+          pageNumber: 2,
+          title: 'The Red Bike',
+          sentence: 'Ride a fast red bike and fly a bright kite!',
+          illustrationEmoji: '🚲',
+          imageAsset: 'assets/phonics/items/bike.png',
+          keyWord: 'Bike',
+        ),
+        StoryPageData(
+          pageNumber: 3,
+          title: 'Busy Little Bee',
+          sentence: 'A smiling yellow bee sits high on a green tree.',
+          illustrationEmoji: '🐝',
+          imageAsset: 'assets/phonics/items/bee.png',
+          keyWord: 'Bee',
+        ),
+        StoryPageData(
+          pageNumber: 4,
+          title: 'Sailing in the Boat',
+          sentence: 'A white goat sails a boat under the bright moon.',
+          illustrationEmoji: '⛵',
+          imageAsset: 'assets/phonics/items/boat.png',
+          keyWord: 'Boat',
+        ),
+      ];
+    } else if (lvl == 4) {
+      // Level 4 Blends & Digraphs Story
+      _pages = const [
+        StoryPageData(
+          pageNumber: 1,
+          title: 'Clock on the Wall',
+          sentence: 'A blue blanket and a red clock sit beside the plane.',
+          illustrationEmoji: '⏰',
+          imageAsset: 'assets/phonics/items/clock.png',
+          keyWord: 'Clock',
+        ),
+        StoryPageData(
+          pageNumber: 2,
+          title: 'Frog on the Drum',
+          sentence: 'The cheerful green frog beats a loud happy drum.',
+          illustrationEmoji: '🐸',
+          imageAsset: 'assets/phonics/items/frog.png',
+          keyWord: 'Frog',
+        ),
+        StoryPageData(
+          pageNumber: 3,
+          title: 'Sailing Big Ship',
+          sentence: 'Three playful dolphins swim beside the giant blue whale!',
+          illustrationEmoji: '🐋',
+          imageAsset: 'assets/phonics/items/whale.png',
+          keyWord: 'Whale',
+        ),
+        StoryPageData(
+          pageNumber: 4,
+          title: 'Wishing on a Star',
+          sentence: 'A bright yellow star shines high above the green flag.',
+          illustrationEmoji: '⭐',
+          imageAsset: 'assets/phonics/items/star.png',
+          keyWord: 'Star',
+        ),
+      ];
+    } else if (lvl == 5) {
+      // Level 5 Advanced Phonics Story
+      _pages = const [
+        StoryPageData(
+          pageNumber: 1,
+          title: 'Horse on the Farm',
+          sentence: 'A brown horse trots on the sunny green farm.',
+          illustrationEmoji: '🐴',
+          imageAsset: 'assets/phonics/items/horse.png',
+          keyWord: 'Horse',
+        ),
+        StoryPageData(
+          pageNumber: 2,
+          title: 'The Fluffy Cloud',
+          sentence: 'A soft white cloud floats high above the cozy house.',
+          illustrationEmoji: '☁️',
+          imageAsset: 'assets/phonics/items/cloud.png',
+          keyWord: 'Cloud',
+        ),
+        StoryPageData(
+          pageNumber: 3,
+          title: 'Shiny Gold Coin',
+          sentence: 'The happy boy finds a shiny gold coin near the castle.',
+          illustrationEmoji: '🪙',
+          imageAsset: 'assets/phonics/items/coin.png',
+          keyWord: 'Coin',
+        ),
+        StoryPageData(
+          pageNumber: 4,
+          title: 'The Brave Knight',
+          sentence: 'A brave knight crosses the bridge and reads a storybook!',
+          illustrationEmoji: '🛡️',
+          imageAsset: 'assets/phonics/items/knight.png',
+          keyWord: 'Knight',
         ),
       ];
     } else {
@@ -140,12 +285,7 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
 
   void _readCurrentPage() async {
     if (_isPlayingNarration) {
-      _karaokeTimer?.cancel();
-      _speechService.stopTts();
-      setState(() {
-        _isPlayingNarration = false;
-        _highlightedWordIndex = -1;
-      });
+      _stopNarration();
       return;
     }
 
@@ -161,34 +301,50 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
       HapticFeedback.selectionClick();
     } catch (_) {}
 
-    // Start Karaoke Timer
-    int currentWord = 0;
-    const wordDuration = Duration(milliseconds: 460);
+    // Precise, synchronized word-by-word speech narration with natural articulation duration
+    for (int i = 0; i < words.length; i++) {
+      if (!mounted || !_isPlayingNarration) break;
 
-    _karaokeTimer?.cancel();
-    _karaokeTimer = Timer.periodic(wordDuration, (timer) {
-      if (!mounted) {
-        timer.cancel();
-        return;
-      }
-      if (currentWord < words.length - 1) {
-        currentWord++;
-        setState(() => _highlightedWordIndex = currentWord);
-      } else {
-        timer.cancel();
-        setState(() {
-          _isPlayingNarration = false;
-          _highlightedWordIndex = -1;
-        });
-      }
-    });
+      setState(() => _highlightedWordIndex = i);
 
-    await _speechService.speak(page.sentence, slow: false);
+      final cleanWord = words[i].replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').trim();
+      if (cleanWord.isNotEmpty) {
+        await _speechService.speak(cleanWord, slow: false);
+        // Articulation duration calibrated so word plays in full without getting clipped
+        final wordDurationMs = (cleanWord.length * 60 + 340).clamp(420, 780);
+        await Future.delayed(Duration(milliseconds: wordDurationMs));
+      }
+    }
+
+    if (mounted && _isPlayingNarration) {
+      setState(() {
+        _isPlayingNarration = false;
+        _highlightedWordIndex = -1;
+      });
+    }
+  }
+
+  void _stopNarration() {
+    _speechService.stopTts();
+    if (mounted) {
+      setState(() {
+        _isPlayingNarration = false;
+        _highlightedWordIndex = -1;
+      });
+    }
   }
 
   void _speakIndividualWord(String rawWord) async {
     final clean = rawWord.replaceAll(RegExp(r'[^a-zA-Z0-9]'), '').trim();
     if (clean.isEmpty) return;
+
+    await _speechService.stopTts();
+    if (mounted && _isPlayingNarration) {
+      setState(() {
+        _isPlayingNarration = false;
+        _highlightedWordIndex = -1;
+      });
+    }
 
     try {
       HapticFeedback.selectionClick();
@@ -198,8 +354,7 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
   }
 
   void _nextPage() {
-    _karaokeTimer?.cancel();
-    _speechService.stopTts();
+    _stopNarration();
 
     if (_currentPageIndex < _pages.length - 1) {
       try {
@@ -210,14 +365,15 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
         _highlightedWordIndex = -1;
         _isPlayingNarration = false;
       });
+      final lvl = widget.level?.levelNumber ?? 1;
+      KidsStateManager.instance.setLastStoryPageIndex(lvl, _currentPageIndex);
     } else {
       _finishStorybook();
     }
   }
 
   void _prevPage() {
-    _karaokeTimer?.cancel();
-    _speechService.stopTts();
+    _stopNarration();
 
     if (_currentPageIndex > 0) {
       try {
@@ -228,6 +384,8 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
         _highlightedWordIndex = -1;
         _isPlayingNarration = false;
       });
+      final lvl = widget.level?.levelNumber ?? 1;
+      KidsStateManager.instance.setLastStoryPageIndex(lvl, _currentPageIndex);
     }
   }
 
@@ -319,7 +477,10 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
                 children: [
                   // Purple 3D Round Back Button
                   GestureDetector(
-                    onTap: () => Navigator.of(context).pop(),
+                    onTap: () {
+                      _stopNarration();
+                      Navigator.of(context).pop();
+                    },
                     child: Container(
                       width: 44,
                       height: 44,
@@ -410,73 +571,63 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 18.0),
                 child: Column(
                   children: [
-                    // Illustration Frame (Chunky 3D Wooden Border)
-                    Container(
+                    // Illustration Frame (Cushioned Cream 3D Pillow Frame)
+                    ClayPillowCard(
                       width: double.infinity,
-                      height: 220,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFFDF5),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(color: const Color(0xFFE8B688), width: 3),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF8D5A30).withOpacity(0.18),
-                            blurRadius: 14,
-                            offset: const Offset(0, 6),
-                          ),
-                        ],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(25),
-                        child: Center(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
+                      height: 222,
+                      borderRadius: 28,
+                      padding: const EdgeInsets.all(14.0),
+                      glowMode: ClayPillowGlow.gold,
+                      child: Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (page.imageAsset != null && page.imageAsset!.isNotEmpty)
+                              SizedBox(
+                                height: 112,
+                                child: Image.asset(
+                                  page.imageAsset!,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => Text(
+                                    page.illustrationEmoji,
+                                    style: const TextStyle(fontSize: 72),
+                                  ),
+                                ),
+                              )
+                            else
                               Text(
                                 page.illustrationEmoji,
                                 style: const TextStyle(fontSize: 72),
                               ),
-                              const SizedBox(height: 8),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFF3E0),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(color: const Color(0xFFFFCC80)),
-                                ),
-                                child: Text(
-                                  page.title,
-                                  style: GoogleFonts.fredoka(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: const Color(0xFFE65100),
-                                  ),
+                            const SizedBox(height: 8),
+                            ClayPillowCard(
+                              borderRadius: 16,
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                              showInnerNest: false,
+                              tintTop: const Color(0xFFFFF8EC),
+                              tintBottom: const Color(0xFFFFECC8),
+                              child: Text(
+                                page.title,
+                                style: GoogleFonts.fredoka(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w700,
+                                  color: const Color(0xFFB45309),
                                 ),
                               ),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
 
                     const SizedBox(height: 16),
 
-                    // Warm Cream Story Card with Karaoke Highlighting & Tap-Any-Word
-                    Container(
+                    // Cushioned Cream Story Card with Karaoke Highlighting & Tap-Any-Word
+                    ClayPillowCard(
                       width: double.infinity,
+                      borderRadius: 26,
                       padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFFF8EC),
-                        borderRadius: BorderRadius.circular(26),
-                        border: Border.all(color: const Color(0xFFFFE0B2), width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFF8D5A30).withOpacity(0.08),
-                            blurRadius: 12,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
+                      showInnerNest: false,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -551,38 +702,27 @@ class _KidsStorybookScreenState extends ConsumerState<KidsStorybookScreen> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Previous Page Button
+                  // Previous Page Button (Cushioned Pillow)
                   if (_currentPageIndex > 0)
-                    GestureDetector(
+                    ClayPillowCard(
+                      borderRadius: 20,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
+                      showInnerNest: false,
                       onTap: _prevPage,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFCBD5E1), width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.06),
-                              blurRadius: 6,
-                              offset: const Offset(0, 2),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.arrow_back_rounded, size: 18, color: Color(0xFF5A3515)),
+                          const SizedBox(width: 4),
+                          Text(
+                            'PREVIOUS',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF5A3515),
                             ),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.arrow_back_rounded, size: 18, color: Color(0xFF475569)),
-                            const SizedBox(width: 4),
-                            Text(
-                              'PREVIOUS',
-                              style: GoogleFonts.fredoka(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF475569),
-                              ),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     )
                   else

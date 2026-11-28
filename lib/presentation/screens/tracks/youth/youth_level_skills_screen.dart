@@ -7,6 +7,7 @@ import '../../../../core/theme/app_themes.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../../data/models/user_progress_model.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_skeleton_loader.dart';
 import 'youth_exercise_screen.dart';
 
 class YouthLevelSkillsScreen extends ConsumerStatefulWidget {
@@ -288,8 +289,20 @@ class _YouthLevelSkillsScreenState extends ConsumerState<YouthLevelSkillsScreen>
                 // 4. 2x2 Cyber HUD Module Cards
                 Expanded(
                   child: _isLoading
-                      ? const Center(
-                          child: CircularProgressIndicator(color: YouthNeonColors.primary),
+                      ? GridView.count(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 12,
+                          crossAxisSpacing: 12,
+                          childAspectRatio: 0.98,
+                          children: List.generate(
+                            4,
+                            (_) => const ClaySkeletonBox(
+                              width: double.infinity,
+                              height: 150,
+                              borderRadius: 22,
+                              darkMode: true,
+                            ),
+                          ),
                         )
                       : GridView.count(
                           crossAxisCount: 2,

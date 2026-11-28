@@ -3,9 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/kids_state_manager.dart';
+import '../../../../core/services/offline_sound_effects.dart';
 import '../../../../core/services/offline_speech_service.dart';
 import '../../../../core/widgets/tactile_press.dart';
+import '../../../../data/models/kids_unit_model.dart';
+import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_pillow_card.dart';
 
 enum ColoringTargetMode { letter, picture }
 enum ColoringTool { smartFill, freehandBrush }
@@ -14,20 +19,31 @@ class ColoringPageItem {
   final String title;
   final String letter;
   final String word;
-  final String outlinePath;
+  final String? outlinePath;
+  final String itemAssetPath;
   final String hint;
 
   const ColoringPageItem({
     required this.title,
     required this.letter,
     required this.word,
-    required this.outlinePath,
+    this.outlinePath,
+    required this.itemAssetPath,
     required this.hint,
   });
 }
 
 class KidsColoringGameScreen extends ConsumerStatefulWidget {
-  const KidsColoringGameScreen({super.key});
+  final LevelModel? level;
+  final KidsUnitSpec? unit;
+  final int? initialIndex;
+
+  const KidsColoringGameScreen({
+    super.key,
+    this.level,
+    this.unit,
+    this.initialIndex,
+  });
 
   @override
   ConsumerState<KidsColoringGameScreen> createState() => _KidsColoringGameScreenState();
@@ -36,64 +52,94 @@ class KidsColoringGameScreen extends ConsumerStatefulWidget {
 class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen> {
   final OfflineSpeechService _speechService = OfflineSpeechService();
 
-  static const List<ColoringPageItem> pages = [
-    ColoringPageItem(
-      title: 'Apple',
-      letter: 'Aa',
-      word: 'Apple',
-      outlinePath: 'assets/phonics/outlines/apple_outline.png',
-      hint: 'A is for Apple 🍎',
-    ),
-    ColoringPageItem(
-      title: 'Bear',
-      letter: 'Bb',
-      word: 'Bear',
-      outlinePath: 'assets/phonics/outlines/bear_outline.png',
-      hint: 'B is for Bear 🧸',
-    ),
-    ColoringPageItem(
-      title: 'Cat',
-      letter: 'Cc',
-      word: 'Cat',
-      outlinePath: 'assets/phonics/outlines/cat_outline.png',
-      hint: 'C is for Cat 🐱',
-    ),
-    ColoringPageItem(
-      title: 'Duck',
-      letter: 'Dd',
-      word: 'Duck',
-      outlinePath: 'assets/phonics/outlines/duck_outline.png',
-      hint: 'D is for Duck 🦆',
-    ),
-    ColoringPageItem(
-      title: 'Elephant',
-      letter: 'Ee',
-      word: 'Elephant',
-      outlinePath: 'assets/phonics/outlines/elephant_outline.png',
-      hint: 'E is for Elephant 🐘',
-    ),
-    ColoringPageItem(
-      title: 'Fish',
-      letter: 'Ff',
-      word: 'Fish',
-      outlinePath: 'assets/phonics/outlines/fish_outline.png',
-      hint: 'F is for Fish 🐟',
-    ),
-    ColoringPageItem(
-      title: 'Lion',
-      letter: 'Ll',
-      word: 'Lion',
-      outlinePath: 'assets/phonics/outlines/lion_outline.png',
-      hint: 'L is for Lion 🦁',
-    ),
-    ColoringPageItem(
-      title: 'Sun',
-      letter: 'Ss',
-      word: 'Sun',
-      outlinePath: 'assets/phonics/outlines/sun_outline.png',
-      hint: 'S is for Sun ☀️',
-    ),
-  ];
+  late final List<ColoringPageItem> pages;
+
+  List<ColoringPageItem> _buildUnitOrLevelPages(int lvl) {
+    final levelAll = _buildLevelPages(lvl);
+    final unit = widget.unit;
+    if (unit == null || unit.speakingWords.isEmpty) return levelAll;
+
+    final matched = <ColoringPageItem>[];
+    for (final sw in unit.speakingWords) {
+      final rawWord = (sw['word'] ?? '').trim();
+      if (rawWord.isEmpty) continue;
+      final capWord =
+          rawWord[0].toUpperCase() + rawWord.substring(1).toLowerCase();
+      final existing = levelAll.where(
+        (p) =>
+            p.word.toLowerCase() == rawWord.toLowerCase() ||
+            p.title.toLowerCase() == rawWord.toLowerCase(),
+      );
+      if (existing.isNotEmpty) {
+        matched.add(existing.first);
+      } else {
+        final letterLabel = lvl == 1
+            ? '${rawWord[0].toUpperCase()}${rawWord[0].toLowerCase()}'
+            : rawWord.toUpperCase();
+        matched.add(
+          ColoringPageItem(
+            title: capWord,
+            letter: letterLabel,
+            word: capWord,
+            itemAssetPath: sw['image'] ?? 'assets/phonics/items/${rawWord.toLowerCase()}.png',
+            hint: '${sw['phonics'] ?? capWord} • ${rawWord.toUpperCase()} ${sw['emoji'] ?? '🎨'}',
+          ),
+        );
+      }
+    }
+    return matched.isNotEmpty ? matched : levelAll;
+  }
+
+  List<ColoringPageItem> _buildLevelPages(int lvl) {
+    if (lvl == 2) {
+      return const [
+        ColoringPageItem(title: 'Cat', letter: 'CAT', word: 'Cat', outlinePath: 'assets/phonics/outlines/cat_outline.png', itemAssetPath: 'assets/phonics/items/cat.png', hint: 'Short a • CAT 🐱'),
+        ColoringPageItem(title: 'Jam', letter: 'JAM', word: 'Jam', itemAssetPath: 'assets/phonics/items/jam.png', hint: 'Short a • JAM 🍓'),
+        ColoringPageItem(title: 'Hen', letter: 'HEN', word: 'Hen', itemAssetPath: 'assets/phonics/items/hen.png', hint: 'Short e • HEN 🐔'),
+        ColoringPageItem(title: 'Pig', letter: 'PIG', word: 'Pig', itemAssetPath: 'assets/phonics/items/pig.png', hint: 'Short i • PIG 🐷'),
+        ColoringPageItem(title: 'Sun', letter: 'SUN', word: 'Sun', outlinePath: 'assets/phonics/outlines/sun_outline.png', itemAssetPath: 'assets/phonics/items/sun.png', hint: 'Short u • SUN ☀️'),
+        ColoringPageItem(title: 'Bug', letter: 'BUG', word: 'Bug', itemAssetPath: 'assets/phonics/items/bug.png', hint: 'Short u • BUG 🐞'),
+      ];
+    } else if (lvl == 3) {
+      return const [
+        ColoringPageItem(title: 'Cake', letter: 'CAKE', word: 'Cake', itemAssetPath: 'assets/phonics/items/cake.png', hint: 'Magic e • CAKE 🎂'),
+        ColoringPageItem(title: 'Bike', letter: 'BIKE', word: 'Bike', itemAssetPath: 'assets/phonics/items/bike.png', hint: 'Magic e • BIKE 🚲'),
+        ColoringPageItem(title: 'Kite', letter: 'KITE', word: 'Kite', itemAssetPath: 'assets/phonics/items/kite.png', hint: 'Magic e • KITE 🪁'),
+        ColoringPageItem(title: 'Bee', letter: 'BEE', word: 'Bee', itemAssetPath: 'assets/phonics/items/bee.png', hint: 'Long e • BEE 🐝'),
+        ColoringPageItem(title: 'Tree', letter: 'TREE', word: 'Tree', itemAssetPath: 'assets/phonics/items/tree.png', hint: 'Long e • TREE 🌳'),
+        ColoringPageItem(title: 'Boat', letter: 'BOAT', word: 'Boat', itemAssetPath: 'assets/phonics/items/boat.png', hint: 'Long o • BOAT ⛵'),
+      ];
+    } else if (lvl == 4) {
+      return const [
+        ColoringPageItem(title: 'Clock', letter: 'CL', word: 'Clock', itemAssetPath: 'assets/phonics/items/clock.png', hint: 'L-Blend • CLOCK ⏰'),
+        ColoringPageItem(title: 'Flag', letter: 'FL', word: 'Flag', itemAssetPath: 'assets/phonics/items/flag.png', hint: 'L-Blend • FLAG 🚩'),
+        ColoringPageItem(title: 'Drum', letter: 'DR', word: 'Drum', itemAssetPath: 'assets/phonics/items/drum.png', hint: 'R-Blend • DRUM 🥁'),
+        ColoringPageItem(title: 'Frog', letter: 'FR', word: 'Frog', itemAssetPath: 'assets/phonics/items/frog.png', hint: 'R-Blend • FROG 🐸'),
+        ColoringPageItem(title: 'Ship', letter: 'SH', word: 'Ship', itemAssetPath: 'assets/phonics/items/ship.png', hint: 'Digraph • SHIP 🚢'),
+        ColoringPageItem(title: 'Whale', letter: 'WH', word: 'Whale', itemAssetPath: 'assets/phonics/items/whale.png', hint: 'Digraph • WHALE 🐋'),
+      ];
+    } else if (lvl == 5) {
+      return const [
+        ColoringPageItem(title: 'Car', letter: 'AR', word: 'Car', itemAssetPath: 'assets/phonics/items/car.png', hint: 'Bossy R • CAR 🚗'),
+        ColoringPageItem(title: 'Star', letter: 'AR', word: 'Star', itemAssetPath: 'assets/phonics/items/star.png', hint: 'Bossy R • STAR ⭐'),
+        ColoringPageItem(title: 'Horse', letter: 'OR', word: 'Horse', itemAssetPath: 'assets/phonics/items/horse.png', hint: 'Bossy R • HORSE 🐴'),
+        ColoringPageItem(title: 'Owl', letter: 'OW', word: 'Owl', itemAssetPath: 'assets/phonics/items/owl.png', hint: 'Diphthong • OWL 🦉'),
+        ColoringPageItem(title: 'Cloud', letter: 'OU', word: 'Cloud', itemAssetPath: 'assets/phonics/items/cloud.png', hint: 'Diphthong • CLOUD ☁️'),
+        ColoringPageItem(title: 'Crown', letter: 'CR', word: 'Coin', itemAssetPath: 'assets/phonics/items/coin.png', hint: 'Team oi • COIN 🪙'),
+      ];
+    } else {
+      return const [
+        ColoringPageItem(title: 'Apple', letter: 'Aa', word: 'Apple', outlinePath: 'assets/phonics/outlines/apple_outline.png', itemAssetPath: 'assets/phonics/items/apple.png', hint: 'A is for Apple 🍎'),
+        ColoringPageItem(title: 'Bear', letter: 'Bb', word: 'Bear', outlinePath: 'assets/phonics/outlines/bear_outline.png', itemAssetPath: 'assets/phonics/items/bear.png', hint: 'B is for Bear 🧸'),
+        ColoringPageItem(title: 'Cat', letter: 'Cc', word: 'Cat', outlinePath: 'assets/phonics/outlines/cat_outline.png', itemAssetPath: 'assets/phonics/items/cat.png', hint: 'C is for Cat 🐱'),
+        ColoringPageItem(title: 'Duck', letter: 'Dd', word: 'Duck', outlinePath: 'assets/phonics/outlines/duck_outline.png', itemAssetPath: 'assets/phonics/items/duck.png', hint: 'D is for Duck 🦆'),
+        ColoringPageItem(title: 'Elephant', letter: 'Ee', word: 'Elephant', outlinePath: 'assets/phonics/outlines/elephant_outline.png', itemAssetPath: 'assets/phonics/items/elephant.png', hint: 'E is for Elephant 🐘'),
+        ColoringPageItem(title: 'Fish', letter: 'Ff', word: 'Fish', outlinePath: 'assets/phonics/outlines/fish_outline.png', itemAssetPath: 'assets/phonics/items/fish.png', hint: 'F is for Fish 🐟'),
+        ColoringPageItem(title: 'Lion', letter: 'Ll', word: 'Lion', outlinePath: 'assets/phonics/outlines/lion_outline.png', itemAssetPath: 'assets/phonics/items/lion.png', hint: 'L is for Lion 🦁'),
+        ColoringPageItem(title: 'Sun', letter: 'Ss', word: 'Sun', outlinePath: 'assets/phonics/outlines/sun_outline.png', itemAssetPath: 'assets/phonics/items/sun.png', hint: 'S is for Sun ☀️'),
+      ];
+    }
+  }
 
   int _selectedPageIndex = 0;
   ColoringTargetMode _currentMode = ColoringTargetMode.letter;
@@ -124,7 +170,27 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
   @override
   void initState() {
     super.initState();
+    final lvl = widget.level?.levelNumber ?? 1;
+    pages = _buildUnitOrLevelPages(lvl);
+    final savedIdx = widget.unit != null
+        ? (widget.initialIndex ?? 0)
+        : (widget.initialIndex ??
+            KidsStateManager.instance.getActivityIndex(lvl, 'coloring'));
+    _selectedPageIndex = savedIdx.clamp(0, pages.length - 1);
     _currentColor = _palette[0];
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _saveColoringLocation();
+    });
+  }
+
+  void _saveColoringLocation() {
+    final lvl = widget.level?.levelNumber ?? 1;
+    KidsStateManager.instance.setLastLocation(
+      levelNumber: lvl,
+      activityType: 'coloring',
+      itemIndex: _selectedPageIndex,
+      label: 'Lv.$lvl Color ${pages[_selectedPageIndex].title}',
+    );
   }
 
   @override
@@ -168,7 +234,7 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
       HapticFeedback.heavyImpact();
     } catch (_) {}
     ref.read(sessionProvider.notifier).awardStars(10);
-    await _speechService.speak('Wonderful artwork! You colored the letter and the picture perfectly!');
+    OfflineSoundEffects.instance.play(KidsSfx.streak);
 
     if (!mounted) return;
     showDialog(
@@ -233,6 +299,7 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                     _selectedPageIndex = (_selectedPageIndex + 1) % pages.length;
                     _clearCanvas();
                   });
+                  _saveColoringLocation();
                 },
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -284,36 +351,44 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    InkWell(
+                    GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
-                      borderRadius: BorderRadius.circular(20),
                       child: Container(
-                        width: 42,
-                        height: 42,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white,
+                          border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.06),
-                              blurRadius: 8,
+                              color: Colors.black.withOpacity(0.08),
+                              blurRadius: 6,
                               offset: const Offset(0, 3),
                             ),
                           ],
                         ),
                         child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 16,
+                          Icons.arrow_back_rounded,
+                          size: 22,
                           color: Color(0xFF1E293B),
                         ),
                       ),
                     ),
-                    Text(
-                      'COLOR & PAINT 🎨',
-                      style: GoogleFonts.fredoka(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFFE65100),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            'COLOR & PAINT 🎨',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFFE65100),
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     Row(
@@ -362,31 +437,22 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                             _letterFillColor = null;
                             _pictureFillColor = null;
                           });
+                          _saveColoringLocation();
                         },
-                        child: Container(
+                        child: ClayPillowCard(
+                          borderRadius: 18,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: isSel ? const Color(0xFFFFBA20) : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: isSel ? const Color(0xFFFF9500) : const Color(0xFFE2E8F0),
-                              width: 1.2,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.04),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
+                          glowMode: isSel ? ClayPillowGlow.gold : ClayPillowGlow.none,
+                          showInnerNest: false,
+                          tintTop: isSel ? const Color(0xFFFFD54F) : null,
+                          tintBottom: isSel ? const Color(0xFFFF9500) : null,
                           child: Row(
                             children: [
                               Text(
                                 item.letter,
                                 style: GoogleFonts.fredoka(
                                   fontWeight: FontWeight.w700,
-                                  color: isSel ? Colors.white : const Color(0xFF1E293B),
+                                  color: isSel ? Colors.white : const Color(0xFF4A250B),
                                   fontSize: 14,
                                 ),
                               ),
@@ -395,7 +461,7 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                                 item.title,
                                 style: GoogleFonts.fredoka(
                                   fontWeight: FontWeight.w600,
-                                  color: isSel ? Colors.white : const Color(0xFF64748B),
+                                  color: isSel ? Colors.white : const Color(0xFF783F19),
                                   fontSize: 12,
                                 ),
                               ),
@@ -409,13 +475,25 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
               ),
               const SizedBox(height: 8),
 
-              // Mode Switcher: [ 🔤 Color Letter ] vs [ 🍎 Color Picture ]
+              // Mode Switcher (Cushioned Pillow Tabs)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Row(
                   children: [
                     Expanded(
-                      child: GestureDetector(
+                      child: ClayPillowCard(
+                        borderRadius: 18,
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        glowMode: _currentMode == ColoringTargetMode.letter
+                            ? ClayPillowGlow.gold
+                            : ClayPillowGlow.none,
+                        showInnerNest: false,
+                        tintTop: _currentMode == ColoringTargetMode.letter
+                            ? const Color(0xFFFFB800)
+                            : null,
+                        tintBottom: _currentMode == ColoringTargetMode.letter
+                            ? const Color(0xFFFF9500)
+                            : null,
                         onTap: () {
                           if (_currentMode != ColoringTargetMode.letter) {
                             setState(() {
@@ -423,30 +501,15 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                             });
                           }
                         },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 7),
-                          decoration: BoxDecoration(
-                            color: _currentMode == ColoringTargetMode.letter
-                                ? const Color(0xFFFF9500)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
+                        child: Center(
+                          child: Text(
+                            '1. Color Letter 🔤',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
                               color: _currentMode == ColoringTargetMode.letter
-                                  ? const Color(0xFFFF9500)
-                                  : const Color(0xFFE2E8F0),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '1. Color Letter 🔤',
-                              style: GoogleFonts.fredoka(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: _currentMode == ColoringTargetMode.letter
-                                    ? Colors.white
-                                    : const Color(0xFF64748B),
-                              ),
+                                  ? Colors.white
+                                  : const Color(0xFF6B4226),
                             ),
                           ),
                         ),
@@ -454,7 +517,19 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: GestureDetector(
+                      child: ClayPillowCard(
+                        borderRadius: 18,
+                        padding: const EdgeInsets.symmetric(vertical: 7),
+                        glowMode: _currentMode == ColoringTargetMode.picture
+                            ? ClayPillowGlow.sky
+                            : ClayPillowGlow.none,
+                        showInnerNest: false,
+                        tintTop: _currentMode == ColoringTargetMode.picture
+                            ? const Color(0xFF38BDF8)
+                            : null,
+                        tintBottom: _currentMode == ColoringTargetMode.picture
+                            ? const Color(0xFF0284C7)
+                            : null,
                         onTap: () {
                           if (_currentMode != ColoringTargetMode.picture) {
                             setState(() {
@@ -462,30 +537,15 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                             });
                           }
                         },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          padding: const EdgeInsets.symmetric(vertical: 7),
-                          decoration: BoxDecoration(
-                            color: _currentMode == ColoringTargetMode.picture
-                                ? const Color(0xFF0284C7)
-                                : Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
+                        child: Center(
+                          child: Text(
+                            '2. Color Picture 🖼️',
+                            style: GoogleFonts.fredoka(
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
                               color: _currentMode == ColoringTargetMode.picture
-                                  ? const Color(0xFF0284C7)
-                                  : const Color(0xFFE2E8F0),
-                            ),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '2. Color Picture 🖼️',
-                              style: GoogleFonts.fredoka(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w700,
-                                color: _currentMode == ColoringTargetMode.picture
-                                    ? Colors.white
-                                    : const Color(0xFF64748B),
-                              ),
+                                  ? Colors.white
+                                  : const Color(0xFF6B4226),
                             ),
                           ),
                         ),
@@ -589,30 +649,21 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
 
               const SizedBox(height: 6),
 
-              // 3. Coloring Canvas Card (With Zero-Bleed Boundary)
+              // 3. Cushioned Pillow Coloring Canvas Card (With Zero-Bleed Boundary)
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: _currentMode == ColoringTargetMode.letter
-                            ? const Color(0xFFFFD54F)
-                            : const Color(0xFF93C5FD),
-                        width: 2,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.06),
-                          blurRadius: 16,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
+                  child: ClayPillowCard(
+                    borderRadius: 28,
+                    padding: EdgeInsets.zero,
+                    glowMode: _currentMode == ColoringTargetMode.letter
+                        ? ClayPillowGlow.gold
+                        : ClayPillowGlow.sky,
+                    showInnerNest: false,
+                    tintTop: Colors.white,
+                    tintBottom: const Color(0xFFFFFBF2),
                     child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.circular(25),
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
@@ -620,12 +671,18 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                           if (_currentMode == ColoringTargetMode.letter && _letterFillColor != null)
                             Positioned.fill(
                               child: Center(
-                                child: Text(
-                                  currentPage.letter,
-                                  style: GoogleFonts.fredoka(
-                                    fontSize: 165,
-                                    fontWeight: FontWeight.w900,
-                                    color: _letterFillColor,
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+                                  child: FittedBox(
+                                    fit: BoxFit.contain,
+                                    child: Text(
+                                      currentPage.letter,
+                                      style: GoogleFonts.fredoka(
+                                        fontSize: 140,
+                                        fontWeight: FontWeight.w900,
+                                        color: _letterFillColor,
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -641,12 +698,11 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                                       BlendMode.srcIn,
                                     ),
                                     child: Image.asset(
-                                      'assets/phonics/items/${currentPage.title.toLowerCase()}.png',
+                                      currentPage.itemAssetPath,
                                       fit: BoxFit.contain,
-                                      errorBuilder: (_, __, ___) => Image.asset(
-                                        currentPage.outlinePath,
-                                        fit: BoxFit.contain,
-                                      ),
+                                      errorBuilder: (_, __, ___) => currentPage.outlinePath != null
+                                          ? Image.asset(currentPage.outlinePath!, fit: BoxFit.contain)
+                                          : const SizedBox.shrink(),
                                     ),
                                   ),
                                 ),
@@ -664,53 +720,39 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
                             ),
                           ),
 
-                          // C. Crisp Black Line-Art Outline Layer (ALWAYS on top so color never bleeds over outline!)
+                          // C. Crisp Cartoon Bubble Line-Art (ALWAYS on top so color stays inside outline)
                           Positioned.fill(
                             child: IgnorePointer(
                               child: Center(
                                 child: _currentMode == ColoringTargetMode.letter
-                                    ? Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          // Thick bubble outline
-                                          Text(
+                                    ? Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 28.0, vertical: 24.0),
+                                        child: FittedBox(
+                                          fit: BoxFit.contain,
+                                          child: Text(
                                             currentPage.letter,
                                             style: GoogleFonts.fredoka(
-                                              fontSize: 165,
+                                              fontSize: 140,
                                               fontWeight: FontWeight.w900,
                                               foreground: Paint()
                                                 ..style = PaintingStyle.stroke
-                                                ..strokeWidth = 6.5
+                                                ..strokeWidth = 6.0
                                                 ..strokeJoin = StrokeJoin.round
                                                 ..strokeCap = StrokeCap.round
                                                 ..color = const Color(0xFF1E293B),
                                             ),
                                           ),
-                                          // Inner dashed tracing guide
-                                          Text(
-                                            currentPage.letter,
-                                            style: GoogleFonts.fredoka(
-                                              fontSize: 165,
-                                              fontWeight: FontWeight.w900,
-                                              foreground: Paint()
-                                                ..style = PaintingStyle.stroke
-                                                ..strokeWidth = 1.8
-                                                ..color = const Color(0xFF94A3B8),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       )
                                     : Padding(
                                         padding: const EdgeInsets.all(28.0),
-                                        child: Image.asset(
-                                          currentPage.outlinePath,
-                                          fit: BoxFit.contain,
-                                          errorBuilder: (_, __, ___) => const Icon(
-                                            Icons.image_outlined,
-                                            size: 80,
-                                            color: Color(0xFF94A3B8),
-                                          ),
-                                        ),
+                                        child: currentPage.outlinePath != null
+                                            ? Image.asset(
+                                                currentPage.outlinePath!,
+                                                fit: BoxFit.contain,
+                                                errorBuilder: (_, __, ___) => _buildStencilFallback(currentPage),
+                                              )
+                                            : _buildStencilFallback(currentPage),
                                       ),
                               ),
                             ),
@@ -794,16 +836,23 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
 
               const SizedBox(height: 6),
 
-              // 4. Color Palette & Save Bar
+              // 4. Cushioned Cream Color Palette & Save Bar
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: const Border(top: BorderSide(color: Color(0xFFE2E8F0))),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFFFFFBF2), Color(0xFFF6E7CE)],
+                  ),
+                  borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+                  border: const Border(
+                    top: BorderSide(color: Color(0xFFEBD2B0), width: 2),
+                  ),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.04),
-                      blurRadius: 8,
-                      offset: const Offset(0, -3),
+                      color: const Color(0xFF783F19).withOpacity(0.10),
+                      blurRadius: 12,
+                      offset: const Offset(0, -4),
                     ),
                   ],
                 ),
@@ -899,6 +948,26 @@ class _KidsColoringGameScreenState extends ConsumerState<KidsColoringGameScreen>
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Crisp coloring stencil fallback when an item uses full-art asset instead of a separate _outline.png
+  Widget _buildStencilFallback(ColoringPageItem page) {
+    final isColored = _pictureFillColor != null;
+    return ColorFiltered(
+      colorFilter: ColorFilter.mode(
+        isColored ? const Color(0xFF1E293B).withOpacity(0.18) : const Color(0xFF94A3B8).withOpacity(0.38),
+        BlendMode.srcATop,
+      ),
+      child: Image.asset(
+        page.itemAssetPath,
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => const Icon(
+          Icons.image_outlined,
+          size: 80,
+          color: Color(0xFF94A3B8),
         ),
       ),
     );

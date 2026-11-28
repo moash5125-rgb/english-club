@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../../../core/services/kids_state_manager.dart';
 import '../../../core/theme/app_themes.dart';
 import '../../../core/widgets/tactile_press.dart';
 import '../../../data/models/exercise_model.dart';
+import '../../../data/models/kids_unit_model.dart';
 import '../../../data/models/level_model.dart';
 import '../../providers/app_providers.dart';
 import 'admin_coordinate_picker_modal.dart';
@@ -142,7 +144,7 @@ class _AdminCurriculumScreenState extends ConsumerState<AdminCurriculumScreen> {
                               style: GoogleFonts.plusJakartaSans(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 13),
                             ),
                             Text(
-                              'X: ${mapX.toStringAsFixed(2)}  •  Y: ${mapY.toStringAsFixed(2)}',
+                              'X: ${mapX.toStringAsFixed(2)}  â€¢  Y: ${mapY.toStringAsFixed(2)}',
                               style: GoogleFonts.plusJakartaSans(color: LuxuryEmeraldColors.accentGold, fontSize: 12),
                             ),
                           ],
@@ -424,6 +426,25 @@ class _AdminCurriculumScreenState extends ConsumerState<AdminCurriculumScreen> {
                                       ],
                                     ),
                                   ),
+                                  if (isKids)
+                                    IconButton(
+                                      tooltip: '8 Units & Song/Video Media',
+                                      icon: const Icon(
+                                        Icons.library_music_rounded,
+                                        size: 18,
+                                        color: LuxuryEmeraldColors.accentGold,
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (_) =>
+                                                AdminLevelUnitsMediaScreen(
+                                              level: lvl,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
                                   IconButton(
                                     icon: const Icon(Icons.edit_rounded, size: 18, color: LuxuryEmeraldColors.secondary),
                                     onPressed: () => _showAddEditLevelModal(existingLevel: lvl),
@@ -439,6 +460,357 @@ class _AdminCurriculumScreenState extends ConsumerState<AdminCurriculumScreen> {
                           );
                         },
                       ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Admin 8-Unit Content, Suno Song Audio & Video Manager for any Kids Level.
+class AdminLevelUnitsMediaScreen extends StatefulWidget {
+  final LevelModel level;
+
+  const AdminLevelUnitsMediaScreen({super.key, required this.level});
+
+  @override
+  State<AdminLevelUnitsMediaScreen> createState() =>
+      _AdminLevelUnitsMediaScreenState();
+}
+
+class _AdminLevelUnitsMediaScreenState
+    extends State<AdminLevelUnitsMediaScreen> {
+  late final List<KidsUnitSpec> _units;
+
+  @override
+  void initState() {
+    super.initState();
+    _units = KidsUnitsCatalog.getUnitsForLevel(widget.level.levelNumber);
+  }
+
+  Future<void> _editUnitMedia(KidsUnitSpec unit) async {
+    final existing = KidsStateManager.instance
+        .getUnitMediaConfig(unit.levelNumber, unit.unitNumber);
+    final defaults = KidsUnitsCatalog.defaultMediaFor(unit);
+
+    final titleCtrl =
+        TextEditingController(text: existing?.customTitle ?? unit.title);
+    final subCtrl =
+        TextEditingController(text: existing?.customSubtitle ?? unit.subtitle);
+    final audioCtrl = TextEditingController(text: existing?.audioSource ?? '');
+    final videoCtrl = TextEditingController(text: existing?.videoSource ?? '');
+    final lyricsCtrl = TextEditingController(
+      text: (existing?.lyrics.trim().isNotEmpty == true)
+          ? existing!.lyrics
+          : defaults.lyrics.join('\n'),
+    );
+    String selectedScene = (existing?.sceneName.isNotEmpty == true)
+        ? existing!.sceneName
+        : defaults.scene.name;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (modalCtx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Container(
+          padding: EdgeInsets.fromLTRB(
+            18,
+            18,
+            18,
+            MediaQuery.of(ctx).viewInsets.bottom + 20,
+          ),
+          decoration: const BoxDecoration(
+            color: Color(0xFF071F1C),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Text(
+                      '${unit.badgeEmoji} Unit ${unit.unitNumber} Content & Media',
+                      style: GoogleFonts.playfairDisplay(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: LuxuryEmeraldColors.accentGold,
+                      ),
+                    ),
+                    const Spacer(),
+                    IconButton(
+                      onPressed: () => Navigator.of(ctx).pop(),
+                      icon: const Icon(Icons.close, color: Colors.white70),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _darkField(titleCtrl, 'Unit Title', 'e.g. Magical Vowels'),
+                const SizedBox(height: 10),
+                _darkField(subCtrl, 'Unit Subtitle', 'e.g. Short A & Cat'),
+                const SizedBox(height: 10),
+                _darkField(
+                  audioCtrl,
+                  'Suno Song Audio (Asset path or HTTPS MP3 URL)',
+                  'e.g. https://cdn.suno.ai/...mp3 or assets/audio/u1.mp3',
+                ),
+                const SizedBox(height: 10),
+                _darkField(
+                  videoCtrl,
+                  'Nature / Lesson Video (Asset path or HTTPS MP4 URL)',
+                  'Optional â€” leave empty for Scenic Animated Cinema',
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'Nature Theater Scene Theme',
+                  style: GoogleFonts.plusJakartaSans(
+                    color: Colors.white70,
+                    fontSize: 12,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<String>(
+                  value: selectedScene,
+                  dropdownColor: const Color(0xFF102320),
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    filled: true,
+                    fillColor: const Color(0xFF102320),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  items: NatureSceneTheme.values
+                      .map(
+                        (s) => DropdownMenuItem(
+                          value: s.name,
+                          child: Text(s.name),
+                        ),
+                      )
+                      .toList(),
+                  onChanged: (v) {
+                    if (v != null) setModalState(() => selectedScene = v);
+                  },
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: lyricsCtrl,
+                  maxLines: 4,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    labelText: 'Sing-Along Lyrics (1 line per verse)',
+                    labelStyle: const TextStyle(color: Colors.white60),
+                    filled: true,
+                    fillColor: const Color(0xFF102320),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                Row(
+                  children: [
+                    TextButton(
+                      onPressed: () async {
+                        await KidsStateManager.instance.clearUnitMediaConfig(
+                          unit.levelNumber,
+                          unit.unitNumber,
+                        );
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                        if (mounted) setState(() {});
+                      },
+                      child: const Text(
+                        'Reset Default',
+                        style: TextStyle(color: Colors.white60),
+                      ),
+                    ),
+                    const Spacer(),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: LuxuryEmeraldColors.accentGold,
+                        foregroundColor: const Color(0xFF041614),
+                      ),
+                      onPressed: () async {
+                        await KidsStateManager.instance.saveUnitMediaConfig(
+                          UnitMediaConfig(
+                            levelNumber: unit.levelNumber,
+                            unitNumber: unit.unitNumber,
+                            customTitle: titleCtrl.text.trim(),
+                            customSubtitle: subCtrl.text.trim(),
+                            audioSource: audioCtrl.text.trim(),
+                            videoSource: videoCtrl.text.trim(),
+                            lyrics: lyricsCtrl.text.trim(),
+                            sceneName: selectedScene,
+                          ),
+                        );
+                        if (ctx.mounted) Navigator.of(ctx).pop();
+                        if (mounted) setState(() {});
+                      },
+                      child: const Text(
+                        'Save Unit Media',
+                        style: TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    titleCtrl.dispose();
+    subCtrl.dispose();
+    audioCtrl.dispose();
+    videoCtrl.dispose();
+    lyricsCtrl.dispose();
+  }
+
+  Widget _darkField(TextEditingController c, String label, String hint) {
+    return TextField(
+      controller: c,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: Colors.white70, fontSize: 12),
+        hintText: hint,
+        hintStyle: const TextStyle(color: Colors.white30, fontSize: 12),
+        filled: true,
+        fillColor: const Color(0xFF102320),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: LuxuryEmeraldColors.background,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Color(0xFF071F1C), Color(0xFF041614)],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 16, 8),
+                child: Row(
+                  children: [
+                    IconButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: LuxuryEmeraldColors.accentGold,
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Level ${widget.level.levelNumber} â€¢ 8 Units & Media',
+                            style: GoogleFonts.playfairDisplay(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                          Text(
+                            'Tap any unit to attach Suno songs, videos, scenery & lyrics',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              color: LuxuryEmeraldColors.secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: _units.length,
+                  separatorBuilder: (_, __) => const SizedBox(height: 10),
+                  itemBuilder: (context, idx) {
+                    final unit = _units[idx];
+                    final override = KidsStateManager.instance
+                        .getUnitMediaConfig(unit.levelNumber, unit.unitNumber);
+                    final hasSong =
+                        (override?.audioSource ?? '').trim().isNotEmpty;
+                    final hasVideo =
+                        (override?.videoSource ?? '').trim().isNotEmpty;
+                    final shownTitle =
+                        (override?.customTitle ?? '').trim().isNotEmpty
+                            ? override!.customTitle
+                            : unit.title;
+                    return InkWell(
+                      onTap: () => _editUnitMedia(unit),
+                      borderRadius: BorderRadius.circular(16),
+                      child: Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF102320),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(
+                            color: hasSong || hasVideo
+                                ? LuxuryEmeraldColors.accentGold
+                                : Colors.white12,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              unit.badgeEmoji,
+                              style: const TextStyle(fontSize: 26),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Unit ${unit.unitNumber}: $shownTitle',
+                                    softWrap: true,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    '${hasSong ? 'ðŸŽµ Suno Song Attached' : 'ðŸŽµ Scenic Song Default'} â€¢ ${hasVideo ? 'ðŸŽ¬ Video Attached' : 'ðŸŒ„ Nature Vista'}',
+                                    softWrap: true,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 11.5,
+                                      color: LuxuryEmeraldColors.secondary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(
+                              Icons.edit_note_rounded,
+                              color: LuxuryEmeraldColors.accentGold,
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
               ),
             ],
           ),

@@ -101,8 +101,12 @@ class SessionNotifier extends Notifier<SessionState> {
   }
 
   void updateUser(UserModel user) {
-    if (state.isAuthenticated && !state.isAdmin) {
-      state = SessionState(user: user, isAdmin: false, isAuthenticated: true);
+    if (state.isAuthenticated) {
+      state = SessionState(
+        user: user,
+        isAdmin: state.isAdmin,
+        isAuthenticated: true,
+      );
     }
   }
 

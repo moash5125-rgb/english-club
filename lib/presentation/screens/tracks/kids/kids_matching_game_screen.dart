@@ -4,9 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/kids_state_manager.dart';
+import '../../../../core/services/offline_sound_effects.dart';
 import '../../../../core/services/offline_speech_service.dart';
+import '../../../../data/models/kids_unit_model.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_pillow_card.dart';
 import '../../../widgets/living_kids_background.dart';
 
 class MatchConnectionItem {
@@ -27,10 +31,16 @@ class MatchConnectionItem {
 
 class KidsMatchingGameScreen extends ConsumerStatefulWidget {
   final LevelModel? level;
+  final KidsUnitSpec? unit;
+  final int? initialRound;
+  final bool singleRoundMode;
 
   const KidsMatchingGameScreen({
     super.key,
     this.level,
+    this.unit,
+    this.initialRound,
+    this.singleRoundMode = false,
   });
 
   @override
@@ -59,6 +69,7 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
   String? _errorLeftId;
   String? _errorRightId;
   late AnimationController _shakeController;
+  bool _isInteractingLock = false;
 
   // GlobalKeys for measuring card positions to draw connection lines
   final Map<String, GlobalKey> _leftKeys = {};
@@ -82,6 +93,13 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
     );
 
     _initRoundsData();
+    final lvl = widget.level?.levelNumber ?? 1;
+    final savedRound = (widget.unit != null)
+        ? (widget.initialRound ?? 0)
+        : (widget.initialRound ??
+            KidsStateManager.instance.getActivityIndex(lvl, 'matching'));
+    _currentRound = savedRound.clamp(0, _rounds.length - 1);
+
     _setupCurrentRound();
   }
 
@@ -94,6 +112,39 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
   }
 
   void _initRoundsData() {
+    final unit = widget.unit;
+    if (unit != null && unit.speakingWords.isNotEmpty) {
+      final lvl = unit.levelNumber;
+      final usedKeys = <String>{};
+      final pairs = <MatchConnectionPair>[];
+      for (int i = 0; i < unit.speakingWords.length; i++) {
+        final sw = unit.speakingWords[i];
+        final raw = (sw['word'] ?? '').trim();
+        if (raw.isEmpty) continue;
+        final cap = raw.length > 1
+            ? '${raw[0].toUpperCase()}${raw.substring(1).toLowerCase()}'
+            : raw.toUpperCase();
+        final leftLabel = lvl == 1
+            ? '${raw[0].toUpperCase()}${raw[0].toLowerCase()}'
+            : cap;
+        if (!usedKeys.add(leftLabel.toLowerCase())) continue;
+        final em = (sw['emoji'] ?? '⭐').trim();
+        pairs.add(
+          MatchConnectionPair(
+            id: 'u_${unit.unitNumber}_$i',
+            left: leftLabel,
+            speech: lvl == 1 ? raw[0].toUpperCase() : cap,
+            image: sw['image'] ?? 'assets/phonics/items/${raw.toLowerCase()}.png',
+            emoji: em,
+            rightWord: '$cap $em',
+          ),
+        );
+      }
+      if (pairs.isNotEmpty) {
+        _rounds = [pairs];
+        return;
+      }
+    }
     final lvl = widget.level?.levelNumber ?? 1;
 
     if (lvl == 2) {
@@ -231,10 +282,19 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
       _rightKeys[c.id] = GlobalKey();
     }
 
+    final lvl = widget.level?.levelNumber ?? 1;
+    KidsStateManager.instance.setLastLocation(
+      levelNumber: lvl,
+      activityType: 'matching',
+      itemIndex: _currentRound % _rounds.length,
+      label: 'Lv.$lvl Match R${(_currentRound % _rounds.length) + 1}',
+    );
+
     setState(() {});
   }
 
   void _onDragStart(String leftId, Offset globalPos) {
+    if (_isInteractingLock) return; // Locked during pronunciation to ensure child listens!
     if (_matchedPairs.containsKey(leftId)) return;
     try {
       HapticFeedback.lightImpact();
@@ -305,10 +365,12 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
         HapticFeedback.mediumImpact();
       } catch (_) {}
 
-      final matchedItem = _leftCards.firstWhere((c) => c.id == leftId);
-      _speechService.speak(matchedItem.speech, slow: false);
+      final lvl = widget.level?.levelNumber ?? 1;
+
+      KidsStateManager.instance.incrementSolvedQuestions(lvl);
 
       setState(() {
+        _isInteractingLock = true;
         _matchedPairs[leftId] = rightId;
         _draggingFromLeftId = null;
         _dragStartPos = null;
@@ -316,14 +378,21 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
         _starsEarned += 5;
       });
 
+      OfflineSoundEffects.instance.play(KidsSfx.chime);
       ref.read(sessionProvider.notifier).awardStars(5);
 
       // Check round completion
       if (_matchedPairs.length == _leftCards.length) {
         _celebrationController.forward(from: 0.0);
-        await Future.delayed(const Duration(milliseconds: 1400));
+        OfflineSoundEffects.instance.play(KidsSfx.streak);
+        await Future.delayed(const Duration(milliseconds: 900));
         if (mounted) {
+          setState(() => _isInteractingLock = false);
           _advanceRound();
+        }
+      } else {
+        if (mounted) {
+          setState(() => _isInteractingLock = false);
         }
       }
     } else {
@@ -332,7 +401,7 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
         HapticFeedback.heavyImpact();
       } catch (_) {}
 
-      _speechService.speak('Oops, try again!', slow: false);
+      OfflineSoundEffects.instance.play(KidsSfx.oops);
 
       setState(() {
         _errorLeftId = leftId;
@@ -356,6 +425,10 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
   }
 
   void _advanceRound() {
+    if ((widget.singleRoundMode || widget.unit != null) && mounted) {
+      Navigator.of(context).pop(true);
+      return;
+    }
     setState(() {
       _currentRound++;
       _setupCurrentRound();
@@ -417,61 +490,53 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
                           ),
                         ),
 
-                        // Title Banner
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF3B82F6).withOpacity(0.12),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                            border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.gesture_rounded, size: 18, color: Color(0xFFFF9500)),
-                              const SizedBox(width: 6),
-                              Text(
-                                'DRAG TO MATCH ✨',
-                                style: GoogleFonts.fredoka(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFFE65100),
+                        // Cushioned Pillow Title Banner
+                        Flexible(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 6),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: ClayPillowCard(
+                                borderRadius: 20,
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+                                glowMode: ClayPillowGlow.gold,
+                                showInnerNest: false,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    const Icon(Icons.gesture_rounded, size: 18, color: Color(0xFFFF9500)),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      'DRAG TO MATCH ✨',
+                                      style: GoogleFonts.fredoka(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w700,
+                                        color: const Color(0xFF9A3412),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ],
+                            ),
                           ),
                         ),
 
-                        // Stars Badge
-                        Container(
+                        // Cushioned Pillow Stars Badge
+                        ClayPillowCard(
+                          borderRadius: 18,
                           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.04),
-                                blurRadius: 6,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
+                          showInnerNest: false,
                           child: Row(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.star_rounded, size: 18, color: Color(0xFFFFBA20)),
+                              const Icon(Icons.star_rounded, size: 18, color: Color(0xFFFFB300)),
                               const SizedBox(width: 4),
                               Text(
                                 '+$_starsEarned',
                                 style: GoogleFonts.fredoka(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: const Color(0xFF1E293B),
+                                  fontSize: 13.5,
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF5A3515),
                                 ),
                               ),
                             ],
@@ -609,87 +674,71 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
     required bool isError,
     required bool isDragging,
   }) {
-    Color borderColor = const Color(0xFFE2E8F0);
-    Color bgColor = Colors.white;
+    final glowMode = isMatched
+        ? ClayPillowGlow.rainbow
+        : (isError
+            ? ClayPillowGlow.coral
+            : (isDragging ? ClayPillowGlow.gold : ClayPillowGlow.none));
 
-    if (isMatched) {
-      borderColor = const Color(0xFF10B981);
-      bgColor = const Color(0xFFECFDF5);
-    } else if (isError) {
-      borderColor = const Color(0xFFEF4444);
-      bgColor = const Color(0xFFFEF2F2);
-    } else if (isDragging) {
-      borderColor = const Color(0xFFFF9500);
-      bgColor = const Color(0xFFFFFBEB);
-    }
-
-    Widget card = Container(
+    final Widget card = KeyedSubtree(
       key: key,
-      height: 94,
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: isMatched || isError || isDragging ? 2.5 : 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: (isError ? const Color(0xFFEF4444) : (isMatched ? const Color(0xFF10B981) : Colors.black)).withOpacity(0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          // Illustration or icon
-          Container(
-            width: 58,
-            height: 58,
-            decoration: BoxDecoration(
-              color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+      child: ClayPillowCard(
+        height: 94,
+        borderRadius: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        glowMode: glowMode,
+        tintTop: isMatched
+            ? const Color(0xFFF0FDF4)
+            : (isError ? const Color(0xFFFFF1F2) : null),
+        tintBottom: isMatched
+            ? const Color(0xFFDCFCE7)
+            : (isError ? const Color(0xFFFFE4E6) : null),
+        child: Row(
+          children: [
+            // Shadow-cleaned cutout object directly nested on warm cream pillow card (zero flat white box!)
+            SizedBox(
+              width: 58,
+              height: 58,
               child: item.imagePath != null
-                  ? Image.asset(
-                      item.imagePath!,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => Center(
-                        child: Text(item.emoji, style: const TextStyle(fontSize: 30)),
+                  ? Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: Image.asset(
+                        item.imagePath!,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => Center(
+                          child: Text(item.emoji, style: const TextStyle(fontSize: 32)),
+                        ),
                       ),
                     )
-                  : Center(child: Text(item.emoji, style: const TextStyle(fontSize: 30))),
+                  : Center(child: Text(item.emoji, style: const TextStyle(fontSize: 32))),
             ),
-          ),
-          const SizedBox(width: 10),
+            const SizedBox(width: 10),
 
-          // Label
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
+            // Label
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerLeft,
+                child: Text(
                   item.label,
                   style: GoogleFonts.fredoka(
-                    fontSize: 16,
+                    fontSize: 16.5,
                     fontWeight: FontWeight.w700,
-                    color: isMatched ? const Color(0xFF047857) : const Color(0xFF1E293B),
+                    color: isMatched ? const Color(0xFF047857) : const Color(0xFF4A250B),
                   ),
                 ),
-              ],
+              ),
             ),
-          ),
 
-          // Match or Error indicator
-          if (isMatched)
-            const Icon(Icons.check_circle_rounded, color: Color(0xFF10B981), size: 20)
-          else if (isError)
-            const Icon(Icons.error_outline_rounded, color: Color(0xFFEF4444), size: 20)
-          else
-            const Icon(Icons.drag_indicator_rounded, color: Color(0xFFCBD5E1), size: 18),
-        ],
+            // Match or Error indicator
+            if (isMatched)
+              const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 22)
+            else if (isError)
+              const Icon(Icons.error_outline_rounded, color: Color(0xFFE11D48), size: 22)
+            else
+              const Icon(Icons.drag_indicator_rounded, color: Color(0xFFC4A484), size: 18),
+          ],
+        ),
       ),
     );
 
@@ -713,41 +762,56 @@ class _KidsMatchingGameScreenState extends ConsumerState<KidsMatchingGameScreen>
     required bool isMatched,
     required bool isError,
   }) {
-    Color borderColor = const Color(0xFFE2E8F0);
-    Color bgColor = Colors.white;
+    final glowMode = isMatched
+        ? ClayPillowGlow.rainbow
+        : (isError ? ClayPillowGlow.coral : ClayPillowGlow.none);
 
-    if (isMatched) {
-      borderColor = const Color(0xFF10B981);
-      bgColor = const Color(0xFFECFDF5);
-    } else if (isError) {
-      borderColor = const Color(0xFFEF4444);
-      bgColor = const Color(0xFFFEF2F2);
-    }
-
-    Widget card = Container(
+    final Widget card = KeyedSubtree(
       key: key,
-      height: 94,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: borderColor, width: isMatched || isError ? 2.5 : 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: (isError ? const Color(0xFFEF4444) : (isMatched ? const Color(0xFF10B981) : Colors.black)).withOpacity(0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Center(
-        child: Text(
-          item.label,
-          textAlign: TextAlign.center,
-          style: GoogleFonts.fredoka(
-            fontSize: 17,
-            fontWeight: FontWeight.w700,
-            color: isMatched ? const Color(0xFF047857) : const Color(0xFF1E293B),
+      child: ClayPillowCard(
+        height: 94,
+        borderRadius: 22,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        glowMode: glowMode,
+        tintTop: isMatched
+            ? const Color(0xFFF0FDF4)
+            : (isError ? const Color(0xFFFFF1F2) : null),
+        tintBottom: isMatched
+            ? const Color(0xFFDCFCE7)
+            : (isError ? const Color(0xFFFFE4E6) : null),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: item.label.length <= 2
+                ? ClayPuffyLetter(
+                    text: item.label,
+                    fontSize: 28,
+                    colors: isMatched
+                        ? const [Color(0xFF4ADE80), Color(0xFF15803D)]
+                        : const [Color(0xFFFF8A65), Color(0xFFEA580C)],
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (item.imagePath != null) ...[
+                        Image.asset(
+                          item.imagePath!,
+                          width: 34,
+                          height: 34,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      ClayPuffyLetter(
+                        text: item.label.replaceAll(RegExp(r'[^a-zA-Z0-9\s\-]'), '').trim(),
+                        fontSize: 28,
+                        colors: isMatched
+                            ? const [Color(0xFF4ADE80), Color(0xFF15803D)]
+                            : null,
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),

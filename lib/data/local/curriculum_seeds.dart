@@ -13,49 +13,49 @@ class CurriculumSeeds {
     // =========================================================================
     const lvl1 = 'kids_lvl_1';
 
-    // 1. Listening Exercises (Step 1: Letters First! Listen to phonics sound & choose letter shape)
+    // 1. Listening Exercises (Step 1: Letters First! Listen to sound & choose letter shape)
     final listeningData = [
       // Unit 1: Aa, Bb, Cc
-      {'prompt': 'Listen to the sound /æ/ "a": Which letter is this?', 'audio': 'A', 'ans': 'A', 'opts': ['A', 'B', 'C', 'D']},
-      {'prompt': 'Listen to the sound /b/ "buh": Which letter is this?', 'audio': 'B', 'ans': 'B', 'opts': ['A', 'B', 'C', 'D']},
-      {'prompt': 'Listen to the sound /k/ "kuh": Which letter is this?', 'audio': 'C', 'ans': 'C', 'opts': ['C', 'A', 'B', 'D']},
+      {'prompt': 'Which letter makes the sound "a"?', 'audio': 'A', 'ans': 'A', 'opts': ['A', 'B', 'C', 'D']},
+      {'prompt': 'Which letter makes the sound "b"?', 'audio': 'B', 'ans': 'B', 'opts': ['A', 'B', 'C', 'D']},
+      {'prompt': 'Which letter makes the sound "c"?', 'audio': 'C', 'ans': 'C', 'opts': ['C', 'A', 'B', 'D']},
 
       // Unit 2: Dd, Ee, Ff
-      {'prompt': 'Listen to the sound /d/ "duh": Which letter is this?', 'audio': 'D', 'ans': 'D', 'opts': ['D', 'E', 'F', 'B']},
-      {'prompt': 'Listen to the sound /ɛ/ "eh": Which letter is this?', 'audio': 'E', 'ans': 'E', 'opts': ['E', 'D', 'F', 'A']},
-      {'prompt': 'Listen to the sound /f/ "fff": Which letter is this?', 'audio': 'F', 'ans': 'F', 'opts': ['F', 'D', 'E', 'C']},
+      {'prompt': 'Which letter makes the sound "d"?', 'audio': 'D', 'ans': 'D', 'opts': ['D', 'E', 'F', 'B']},
+      {'prompt': 'Which letter makes the sound "e"?', 'audio': 'E', 'ans': 'E', 'opts': ['E', 'D', 'F', 'A']},
+      {'prompt': 'Which letter makes the sound "f"?', 'audio': 'F', 'ans': 'F', 'opts': ['F', 'D', 'E', 'C']},
 
       // Unit 3: Gg, Hh, Ii
-      {'prompt': 'Listen to the sound /g/ "guh": Which letter is this?', 'audio': 'G', 'ans': 'G', 'opts': ['G', 'H', 'I', 'J']},
-      {'prompt': 'Listen to the sound /h/ "huh": Which letter is this?', 'audio': 'H', 'ans': 'H', 'opts': ['H', 'G', 'I', 'F']},
-      {'prompt': 'Listen to the sound /ɪ/ "ih": Which letter is this?', 'audio': 'I', 'ans': 'I', 'opts': ['I', 'H', 'G', 'E']},
+      {'prompt': 'Which letter makes the sound "g"?', 'audio': 'G', 'ans': 'G', 'opts': ['G', 'H', 'I', 'J']},
+      {'prompt': 'Which letter makes the sound "h"?', 'audio': 'H', 'ans': 'H', 'opts': ['H', 'G', 'I', 'F']},
+      {'prompt': 'Which letter makes the sound "i"?', 'audio': 'I', 'ans': 'I', 'opts': ['I', 'H', 'G', 'E']},
 
       // Unit 4: Jj, Kk, Ll
-      {'prompt': 'Listen to the sound /dʒ/ "juh": Which letter is this?', 'audio': 'J', 'ans': 'J', 'opts': ['J', 'K', 'L', 'I']},
-      {'prompt': 'Listen to the sound /k/ "kuh": Which letter is this?', 'audio': 'K', 'ans': 'K', 'opts': ['K', 'J', 'L', 'C']},
-      {'prompt': 'Listen to the sound /l/ "lll": Which letter is this?', 'audio': 'L', 'ans': 'L', 'opts': ['L', 'K', 'J', 'I']},
+      {'prompt': 'Which letter makes the sound "j"?', 'audio': 'J', 'ans': 'J', 'opts': ['J', 'K', 'L', 'I']},
+      {'prompt': 'Which letter makes the sound "k"?', 'audio': 'K', 'ans': 'K', 'opts': ['K', 'J', 'L', 'C']},
+      {'prompt': 'Which letter makes the sound "l"?', 'audio': 'L', 'ans': 'L', 'opts': ['L', 'K', 'J', 'I']},
 
       // Unit 5: Mm, Nn, Oo
-      {'prompt': 'Listen to the sound /m/ "mmm": Which letter is this?', 'audio': 'M', 'ans': 'M', 'opts': ['M', 'N', 'O', 'P']},
-      {'prompt': 'Listen to the sound /n/ "nnn": Which letter is this?', 'audio': 'N', 'ans': 'N', 'opts': ['N', 'M', 'O', 'H']},
-      {'prompt': 'Listen to the sound /ɒ/ "ah": Which letter is this?', 'audio': 'O', 'ans': 'O', 'opts': ['O', 'N', 'M', 'Q']},
+      {'prompt': 'Which letter makes the sound "m"?', 'audio': 'M', 'ans': 'M', 'opts': ['M', 'N', 'O', 'P']},
+      {'prompt': 'Which letter makes the sound "n"?', 'audio': 'N', 'ans': 'N', 'opts': ['N', 'M', 'O', 'H']},
+      {'prompt': 'Which letter makes the sound "o"?', 'audio': 'O', 'ans': 'O', 'opts': ['O', 'N', 'M', 'Q']},
 
       // Unit 6: Pp, Qq, Rr
-      {'prompt': 'Listen to the sound /p/ "puh": Which letter is this?', 'audio': 'P', 'ans': 'P', 'opts': ['P', 'Q', 'R', 'B']},
-      {'prompt': 'Listen to the sound /kw/ "kwuh": Which letter is this?', 'audio': 'Q', 'ans': 'Q', 'opts': ['Q', 'P', 'R', 'O']},
-      {'prompt': 'Listen to the sound /r/ "rrr": Which letter is this?', 'audio': 'R', 'ans': 'R', 'opts': ['R', 'Q', 'P', 'K']},
+      {'prompt': 'Which letter makes the sound "p"?', 'audio': 'P', 'ans': 'P', 'opts': ['P', 'Q', 'R', 'B']},
+      {'prompt': 'Which letter makes the sound "q"?', 'audio': 'Q', 'ans': 'Q', 'opts': ['Q', 'P', 'R', 'O']},
+      {'prompt': 'Which letter makes the sound "r"?', 'audio': 'R', 'ans': 'R', 'opts': ['R', 'Q', 'P', 'K']},
 
       // Unit 7: Ss, Tt, Uu
-      {'prompt': 'Listen to the sound /s/ "sss": Which letter is this?', 'audio': 'S', 'ans': 'S', 'opts': ['S', 'T', 'U', 'C']},
-      {'prompt': 'Listen to the sound /t/ "tuh": Which letter is this?', 'audio': 'T', 'ans': 'T', 'opts': ['T', 'S', 'U', 'D']},
-      {'prompt': 'Listen to the sound /ʌ/ "uh": Which letter is this?', 'audio': 'U', 'ans': 'U', 'opts': ['U', 'T', 'S', 'V']},
+      {'prompt': 'Which letter makes the sound "s"?', 'audio': 'S', 'ans': 'S', 'opts': ['S', 'T', 'U', 'C']},
+      {'prompt': 'Which letter makes the sound "t"?', 'audio': 'T', 'ans': 'T', 'opts': ['T', 'S', 'U', 'D']},
+      {'prompt': 'Which letter makes the sound "u"?', 'audio': 'U', 'ans': 'U', 'opts': ['U', 'T', 'S', 'V']},
 
       // Unit 8: Vv, Ww, Xx, Yy, Zz
-      {'prompt': 'Listen to the sound /v/ "vvv": Which letter is this?', 'audio': 'V', 'ans': 'V', 'opts': ['V', 'W', 'Y', 'Z']},
-      {'prompt': 'Listen to the sound /w/ "wuh": Which letter is this?', 'audio': 'W', 'ans': 'W', 'opts': ['W', 'V', 'Y', 'Z']},
-      {'prompt': 'Listen to the sound /ks/ "ks": Which letter is this?', 'audio': 'X', 'ans': 'X', 'opts': ['X', 'W', 'Y', 'Z']},
-      {'prompt': 'Listen to the sound /j/ "yuh": Which letter is this?', 'audio': 'Y', 'ans': 'Y', 'opts': ['Y', 'W', 'V', 'Z']},
-      {'prompt': 'Listen to the sound /z/ "zzz": Which letter is this?', 'audio': 'Z', 'ans': 'Z', 'opts': ['Z', 'Y', 'W', 'V']},
+      {'prompt': 'Which letter makes the sound "v"?', 'audio': 'V', 'ans': 'V', 'opts': ['V', 'W', 'Y', 'Z']},
+      {'prompt': 'Which letter makes the sound "w"?', 'audio': 'W', 'ans': 'W', 'opts': ['W', 'V', 'Y', 'Z']},
+      {'prompt': 'Which letter makes the sound "x"?', 'audio': 'X', 'ans': 'X', 'opts': ['X', 'W', 'Y', 'Z']},
+      {'prompt': 'Which letter makes the sound "y"?', 'audio': 'Y', 'ans': 'Y', 'opts': ['Y', 'W', 'V', 'Z']},
+      {'prompt': 'Which letter makes the sound "z"?', 'audio': 'Z', 'ans': 'Z', 'opts': ['Z', 'Y', 'W', 'V']},
     ];
 
     for (int i = 0; i < listeningData.length; i++) {
@@ -78,67 +78,67 @@ class CurriculumSeeds {
     // 2. Reading Exercises (Step 2: Words & Real PDF Illustrations!)
     final readingData = [
       // Unit 1: Words for A, B, C
-      {'prompt': 'Which word starts with letter A? /æ/', 'audio': 'Apple', 'ans': 'Apple', 'opts': ['Apple', 'Bear', 'Cat', 'Dog']},
-      {'prompt': 'Which friend starts with letter B? /b/', 'audio': 'Bear', 'ans': 'Bear', 'opts': ['Bear', 'Car', 'Duck', 'Frog']},
-      {'prompt': 'Which pet starts with letter C? /k/', 'audio': 'Cat', 'ans': 'Cat', 'opts': ['Cat', 'Ball', 'Apple', 'Fish']},
+      {'prompt': 'Which word starts with letter A?', 'audio': 'Apple', 'ans': 'Apple', 'opts': ['Apple', 'Bear', 'Cat', 'Dog']},
+      {'prompt': 'Which friend starts with letter B?', 'audio': 'Bear', 'ans': 'Bear', 'opts': ['Bear', 'Car', 'Duck', 'Frog']},
+      {'prompt': 'Which pet starts with letter C?', 'audio': 'Cat', 'ans': 'Cat', 'opts': ['Cat', 'Ball', 'Apple', 'Fish']},
       {'prompt': 'Circle the First Letter:\n___pple', 'audio': 'Apple', 'ans': 'A', 'opts': ['A', 'B', 'C']},
       {'prompt': 'Circle the First Letter:\n___ear', 'audio': 'Bear', 'ans': 'B', 'opts': ['A', 'B', 'C']},
       {'prompt': 'Circle the First Letter:\n___ar', 'audio': 'Car', 'ans': 'C', 'opts': ['A', 'B', 'C']},
 
       // Unit 2: Words for D, E, F
-      {'prompt': 'Which playful friend starts with letter D? /d/', 'audio': 'Dog', 'ans': 'Dog', 'opts': ['Dog', 'Goat', 'Horse', 'Nest']},
-      {'prompt': 'Which big friend starts with letter E? /ɛ/', 'audio': 'Elephant', 'ans': 'Elephant', 'opts': ['Elephant', 'Fish', 'Cat', 'Bear']},
-      {'prompt': 'Which swimmer starts with letter F? /f/', 'audio': 'Fish', 'ans': 'Fish', 'opts': ['Fish', 'Duck', 'Frog', 'Dog']},
+      {'prompt': 'Which playful friend starts with letter D?', 'audio': 'Dog', 'ans': 'Dog', 'opts': ['Dog', 'Goat', 'Horse', 'Nest']},
+      {'prompt': 'Which big friend starts with letter E?', 'audio': 'Elephant', 'ans': 'Elephant', 'opts': ['Elephant', 'Fish', 'Cat', 'Bear']},
+      {'prompt': 'Which swimmer starts with letter F?', 'audio': 'Fish', 'ans': 'Fish', 'opts': ['Fish', 'Duck', 'Frog', 'Dog']},
       {'prompt': 'Circle the First Letter:\n___uck', 'audio': 'Duck', 'ans': 'D', 'opts': ['D', 'E', 'F']},
       {'prompt': 'Circle the First Letter:\n___gg', 'audio': 'Egg', 'ans': 'E', 'opts': ['D', 'E', 'F']},
       {'prompt': 'Circle the First Letter:\n___rog', 'audio': 'Frog', 'ans': 'F', 'opts': ['D', 'E', 'F']},
 
       // Unit 3: Words for G, H, I
-      {'prompt': 'Which gift starts with letter G? /g/', 'audio': 'Gift', 'ans': 'Gift', 'opts': ['Gift', 'Hat', 'Horse', 'Igloo']},
-      {'prompt': 'Which galloping friend starts with letter H? /h/', 'audio': 'Horse', 'ans': 'Horse', 'opts': ['Horse', 'House', 'Goat', 'Jam']},
-      {'prompt': 'Which cool home starts with letter I? /ɪ/', 'audio': 'Igloo', 'ans': 'Igloo', 'opts': ['Igloo', 'Hat', 'Gift', 'Key']},
+      {'prompt': 'Which gift starts with letter G?', 'audio': 'Gift', 'ans': 'Gift', 'opts': ['Gift', 'Hat', 'Horse', 'Igloo']},
+      {'prompt': 'Which galloping friend starts with letter H?', 'audio': 'Horse', 'ans': 'Horse', 'opts': ['Horse', 'House', 'Goat', 'Jam']},
+      {'prompt': 'Which cool home starts with letter I?', 'audio': 'Igloo', 'ans': 'Igloo', 'opts': ['Igloo', 'Hat', 'Gift', 'Key']},
       {'prompt': 'Circle the First Letter:\n___oat', 'audio': 'Goat', 'ans': 'G', 'opts': ['G', 'H', 'I']},
       {'prompt': 'Circle the First Letter:\n___ouse', 'audio': 'House', 'ans': 'H', 'opts': ['G', 'H', 'I']},
       {'prompt': 'Circle the First Letter:\n___gloo', 'audio': 'Igloo', 'ans': 'I', 'opts': ['G', 'H', 'I']},
 
       // Unit 4: Words for J, K, L
-      {'prompt': 'Which sweet treat starts with letter J? /dʒ/', 'audio': 'Jam', 'ans': 'Jam', 'opts': ['Jam', 'Key', 'Kite', 'Lion']},
-      {'prompt': 'Which golden helper starts with letter K? /k/', 'audio': 'Key', 'ans': 'Key', 'opts': ['Key', 'Kite', 'Lion', 'Moon']},
-      {'prompt': 'Which jungle king starts with letter L? /l/', 'audio': 'Lion', 'ans': 'Lion', 'opts': ['Lion', 'Jet', 'Jam', 'Kangaroo']},
+      {'prompt': 'Which sweet treat starts with letter J?', 'audio': 'Jam', 'ans': 'Jam', 'opts': ['Jam', 'Key', 'Kite', 'Lion']},
+      {'prompt': 'Which golden helper starts with letter K?', 'audio': 'Key', 'ans': 'Key', 'opts': ['Key', 'Kite', 'Lion', 'Moon']},
+      {'prompt': 'Which jungle king starts with letter L?', 'audio': 'Lion', 'ans': 'Lion', 'opts': ['Lion', 'Jet', 'Jam', 'Kangaroo']},
       {'prompt': 'Circle the First Letter:\n___et', 'audio': 'Jet', 'ans': 'J', 'opts': ['J', 'K', 'L']},
       {'prompt': 'Circle the First Letter:\n___angaroo', 'audio': 'Kangaroo', 'ans': 'K', 'opts': ['J', 'K', 'L']},
       {'prompt': 'Circle the First Letter:\n___ion', 'audio': 'Lion', 'ans': 'L', 'opts': ['J', 'K', 'L']},
 
       // Unit 5: Words for M, N, O
-      {'prompt': 'Which cheeky friend starts with letter M? /m/', 'audio': 'Monkey', 'ans': 'Monkey', 'opts': ['Monkey', 'Moon', 'Nest', 'Nut']},
-      {'prompt': 'Which cozy bird home starts with letter N? /n/', 'audio': 'Nest', 'ans': 'Nest', 'opts': ['Nest', 'Nut', 'Octopus', 'Moon']},
-      {'prompt': 'Which sea friend starts with letter O? /ɒ/', 'audio': 'Octopus', 'ans': 'Octopus', 'opts': ['Octopus', 'Ostrich', 'Panda', 'Robot']},
+      {'prompt': 'Which cheeky friend starts with letter M?', 'audio': 'Monkey', 'ans': 'Monkey', 'opts': ['Monkey', 'Moon', 'Nest', 'Nut']},
+      {'prompt': 'Which cozy bird home starts with letter N?', 'audio': 'Nest', 'ans': 'Nest', 'opts': ['Nest', 'Nut', 'Octopus', 'Moon']},
+      {'prompt': 'Which sea friend starts with letter O?', 'audio': 'Octopus', 'ans': 'Octopus', 'opts': ['Octopus', 'Ostrich', 'Panda', 'Robot']},
       {'prompt': 'Circle the First Letter:\n___oon', 'audio': 'Moon', 'ans': 'M', 'opts': ['M', 'N', 'O']},
       {'prompt': 'Circle the First Letter:\n___ut', 'audio': 'Nut', 'ans': 'N', 'opts': ['M', 'N', 'O']},
       {'prompt': 'Circle the First Letter:\n___strich', 'audio': 'Ostrich', 'ans': 'O', 'opts': ['M', 'N', 'O']},
 
       // Unit 6: Words for P, Q, R
-      {'prompt': 'Which cute bear starts with letter P? /p/', 'audio': 'Panda', 'ans': 'Panda', 'opts': ['Panda', 'Peach', 'Queen', 'Robot']},
-      {'prompt': 'Who wears a royal crown with letter Q? /kw/', 'audio': 'Queen', 'ans': 'Queen', 'opts': ['Queen', 'Quilt', 'Rabbit', 'Robot']},
-      {'prompt': 'Which clever metal friend starts with letter R? /r/', 'audio': 'Robot', 'ans': 'Robot', 'opts': ['Robot', 'Rabbit', 'Sun', 'Tiger']},
+      {'prompt': 'Which cute bear starts with letter P?', 'audio': 'Panda', 'ans': 'Panda', 'opts': ['Panda', 'Peach', 'Queen', 'Robot']},
+      {'prompt': 'Who wears a royal crown with letter Q?', 'audio': 'Queen', 'ans': 'Queen', 'opts': ['Queen', 'Quilt', 'Rabbit', 'Robot']},
+      {'prompt': 'Which clever metal friend starts with letter R?', 'audio': 'Robot', 'ans': 'Robot', 'opts': ['Robot', 'Rabbit', 'Sun', 'Tiger']},
       {'prompt': 'Circle the First Letter:\n___each', 'audio': 'Peach', 'ans': 'P', 'opts': ['P', 'Q', 'R']},
       {'prompt': 'Circle the First Letter:\n___uilt', 'audio': 'Quilt', 'ans': 'Q', 'opts': ['P', 'Q', 'R']},
       {'prompt': 'Circle the First Letter:\n___abbit', 'audio': 'Rabbit', 'ans': 'R', 'opts': ['P', 'Q', 'R']},
 
       // Unit 7: Words for S, T, U
-      {'prompt': 'Which bright sky friend starts with letter S? /s/', 'audio': 'Sun', 'ans': 'Sun', 'opts': ['Sun', 'Seal', 'Tiger', 'Turtle']},
-      {'prompt': 'Which striped wild friend starts with letter T? /t/', 'audio': 'Tiger', 'ans': 'Tiger', 'opts': ['Tiger', 'Tent', 'Turtle', 'Umbrella']},
-      {'prompt': 'Which rainy day helper starts with letter U? /ʌ/', 'audio': 'Umbrella', 'ans': 'Umbrella', 'opts': ['Umbrella', 'Turtle', 'Tiger', 'Tent']},
+      {'prompt': 'Which bright sky friend starts with letter S?', 'audio': 'Sun', 'ans': 'Sun', 'opts': ['Sun', 'Seal', 'Tiger', 'Turtle']},
+      {'prompt': 'Which striped wild friend starts with letter T?', 'audio': 'Tiger', 'ans': 'Tiger', 'opts': ['Tiger', 'Tent', 'Turtle', 'Umbrella']},
+      {'prompt': 'Which rainy day helper starts with letter U?', 'audio': 'Umbrella', 'ans': 'Umbrella', 'opts': ['Umbrella', 'Turtle', 'Tiger', 'Tent']},
       {'prompt': 'Circle the First Letter:\n___eal', 'audio': 'Seal', 'ans': 'S', 'opts': ['S', 'T', 'U']},
       {'prompt': 'Circle the First Letter:\n___urtle', 'audio': 'Turtle', 'ans': 'T', 'opts': ['S', 'T', 'U']},
       {'prompt': 'Circle the First Letter:\n___mbrella', 'audio': 'Umbrella', 'ans': 'U', 'opts': ['S', 'T', 'U']},
 
       // Unit 8: Words for V, W, X, Y, Z
-      {'prompt': 'Which vehicle starts with letter V? /v/', 'audio': 'Van', 'ans': 'Van', 'opts': ['Van', 'Violin', 'Watch', 'Yo-yo']},
-      {'prompt': 'Which wrist clock starts with letter W? /w/', 'audio': 'Watch', 'ans': 'Watch', 'opts': ['Watch', 'Yo-yo', 'Zebra', 'Van']},
-      {'prompt': 'Which musical instrument starts with letter X? /ks/', 'audio': 'Xylophone', 'ans': 'Xylophone', 'opts': ['Xylophone', 'Violin', 'Watch', 'Yo-yo']},
-      {'prompt': 'Which fun toy starts with letter Y? /j/', 'audio': 'Yo-yo', 'ans': 'Yo-yo', 'opts': ['Yo-yo', 'Watch', 'Violin', 'Zebra']},
-      {'prompt': 'Which striped animal starts with letter Z? /z/', 'audio': 'Zebra', 'ans': 'Zebra', 'opts': ['Zebra', 'Yo-yo', 'Watch', 'Van']},
+      {'prompt': 'Which vehicle starts with letter V?', 'audio': 'Van', 'ans': 'Van', 'opts': ['Van', 'Violin', 'Watch', 'Yo-yo']},
+      {'prompt': 'Which wrist clock starts with letter W?', 'audio': 'Watch', 'ans': 'Watch', 'opts': ['Watch', 'Yo-yo', 'Zebra', 'Van']},
+      {'prompt': 'Which musical instrument starts with letter X?', 'audio': 'Xylophone', 'ans': 'Xylophone', 'opts': ['Xylophone', 'Violin', 'Watch', 'Yo-yo']},
+      {'prompt': 'Which fun toy starts with letter Y?', 'audio': 'Yo-yo', 'ans': 'Yo-yo', 'opts': ['Yo-yo', 'Watch', 'Violin', 'Zebra']},
+      {'prompt': 'Which striped animal starts with letter Z?', 'audio': 'Zebra', 'ans': 'Zebra', 'opts': ['Zebra', 'Yo-yo', 'Watch', 'Van']},
     ];
 
     for (int i = 0; i < readingData.length; i++) {
@@ -241,47 +241,47 @@ class CurriculumSeeds {
     // =========================================================================
     const lvl2 = 'kids_lvl_2';
 
-    // 1. Level 2 Listening Exercises (CVC Blending & Word Families across 8 Units)
+    // 1. Level 2 Listening Exercises (Word Families across 8 Units)
     final lvl2Listening = [
       // Unit 1: Short a (-am, -an)
-      {'prompt': 'Listen to the CVC blend /æm/ "am": Which word has this sound?', 'audio': 'Ram', 'ans': 'Ram', 'opts': ['Ram', 'Bed', 'Pig', 'Sun']},
-      {'prompt': 'Listen to the CVC blend /æn/ "an": Which word has this sound?', 'audio': 'Fan', 'ans': 'Fan', 'opts': ['Fan', 'Cup', 'Jet', 'Pin']},
-      {'prompt': 'Listen to the short a sound /æ/: Which sweet treat is this?', 'audio': 'Jam', 'ans': 'Jam', 'opts': ['Jam', 'Pot', 'Fox', 'Net']},
+      {'prompt': 'Which word has the "am" sound?', 'audio': 'Ram', 'ans': 'Ram', 'opts': ['Ram', 'Bed', 'Pig', 'Sun']},
+      {'prompt': 'Which word has the "an" sound?', 'audio': 'Fan', 'ans': 'Fan', 'opts': ['Fan', 'Cup', 'Jet', 'Pin']},
+      {'prompt': 'Which sweet treat has the short "a" sound?', 'audio': 'Jam', 'ans': 'Jam', 'opts': ['Jam', 'Pot', 'Fox', 'Net']},
 
       // Unit 2: Short a (-ag, -ap, -at, -ad)
-      {'prompt': 'Listen to the word family /æg/ "ag": Which word has this sound?', 'audio': 'Bag', 'ans': 'Bag', 'opts': ['Bag', 'Big', 'Bug', 'Bed']},
-      {'prompt': 'Listen to the word family /æp/ "ap": Which word has this sound?', 'audio': 'Cap', 'ans': 'Cap', 'opts': ['Cap', 'Cup', 'Cot', 'Cat']},
-      {'prompt': 'Listen to the rhyming sound /æt/ "at": Which word matches?', 'audio': 'Bat', 'ans': 'Bat', 'opts': ['Bat', 'Bin', 'Bun', 'Bet']},
+      {'prompt': 'Which word has the "ag" sound?', 'audio': 'Bag', 'ans': 'Bag', 'opts': ['Bag', 'Big', 'Bug', 'Bed']},
+      {'prompt': 'Which word has the "ap" sound?', 'audio': 'Cap', 'ans': 'Cap', 'opts': ['Cap', 'Cup', 'Cot', 'Cat']},
+      {'prompt': 'Which word has the "at" sound?', 'audio': 'Bat', 'ans': 'Bat', 'opts': ['Bat', 'Bin', 'Bun', 'Bet']},
 
       // Unit 3: Short e (-eb, -et, -en, -ed)
-      {'prompt': 'Listen to the short e sound /ɛ/: Which word matches?', 'audio': 'Web', 'ans': 'Web', 'opts': ['Web', 'Wig', 'Wax', 'Wag']},
-      {'prompt': 'Listen to the word family /ɛt/ "et": Which word has this sound?', 'audio': 'Jet', 'ans': 'Jet', 'opts': ['Jet', 'Jam', 'Jug', 'Jar']},
-      {'prompt': 'Listen to the word family /ɛn/ "en": Which farm friend matches?', 'audio': 'Hen', 'ans': 'Hen', 'opts': ['Hen', 'Hat', 'Hut', 'Hop']},
+      {'prompt': 'Which word has the short "e" sound?', 'audio': 'Web', 'ans': 'Web', 'opts': ['Web', 'Wig', 'Wax', 'Wag']},
+      {'prompt': 'Which word has the "et" sound?', 'audio': 'Jet', 'ans': 'Jet', 'opts': ['Jet', 'Jam', 'Jug', 'Jar']},
+      {'prompt': 'Which farm friend has the "en" sound?', 'audio': 'Hen', 'ans': 'Hen', 'opts': ['Hen', 'Hat', 'Hut', 'Hop']},
 
       // Unit 4: Short i (-ib, -ip, -id)
-      {'prompt': 'Listen to the crisp short i sound /ɪb/: Which word matches?', 'audio': 'Bib', 'ans': 'Bib', 'opts': ['Bib', 'Bob', 'Bat', 'Bed']},
-      {'prompt': 'Listen to the word family /ɪp/ "ip": Which word has this sound?', 'audio': 'Zip', 'ans': 'Zip', 'opts': ['Zip', 'Zap', 'Zoo', 'Zebra']},
-      {'prompt': 'Listen to the word family /ɪd/ "id": Which word matches?', 'audio': 'Kid', 'ans': 'Kid', 'opts': ['Kid', 'Kit', 'Key', 'King']},
+      {'prompt': 'Which word has the "ib" sound?', 'audio': 'Bib', 'ans': 'Bib', 'opts': ['Bib', 'Bob', 'Bat', 'Bed']},
+      {'prompt': 'Which word has the "ip" sound?', 'audio': 'Zip', 'ans': 'Zip', 'opts': ['Zip', 'Zap', 'Zoo', 'Zebra']},
+      {'prompt': 'Which word has the "id" sound?', 'audio': 'Kid', 'ans': 'Kid', 'opts': ['Kid', 'Kit', 'Key', 'King']},
 
       // Unit 5: Short i (-in, -ig, -ix, -it)
-      {'prompt': 'Listen to the word family /ɪn/ "in": Which word has this sound?', 'audio': 'Pin', 'ans': 'Pin', 'opts': ['Pin', 'Pan', 'Pen', 'Pup']},
-      {'prompt': 'Listen to the rhyming sound /ɪg/ "ig": Which sweet fruit matches?', 'audio': 'Fig', 'ans': 'Fig', 'opts': ['Fig', 'Fan', 'Fox', 'Fog']},
-      {'prompt': 'Listen to the word family /ɪks/ "ix": Which number is this?', 'audio': 'Six', 'ans': 'Six', 'opts': ['Six', 'Sun', 'Sit', 'Sub']},
+      {'prompt': 'Which word has the "in" sound?', 'audio': 'Pin', 'ans': 'Pin', 'opts': ['Pin', 'Pan', 'Pen', 'Pup']},
+      {'prompt': 'Which sweet fruit has the "ig" sound?', 'audio': 'Fig', 'ans': 'Fig', 'opts': ['Fig', 'Fan', 'Fox', 'Fog']},
+      {'prompt': 'Which number has the "ix" sound?', 'audio': 'Six', 'ans': 'Six', 'opts': ['Six', 'Sun', 'Sit', 'Sub']},
 
       // Unit 6: Short o (-ot, -op, -og)
-      {'prompt': 'Listen to the open short o sound /ɒ/: Which sea friend is this?', 'audio': 'Octopus', 'ans': 'Octopus', 'opts': ['Octopus', 'Ostrich', 'Otter', 'Owl']},
-      {'prompt': 'Listen to the word family /ɒt/ "ot": Which cooking helper is this?', 'audio': 'Pot', 'ans': 'Pot', 'opts': ['Pot', 'Pet', 'Pat', 'Pup']},
-      {'prompt': 'Listen to the word family /ɒp/ "op": Which spinning toy matches?', 'audio': 'Top', 'ans': 'Top', 'opts': ['Top', 'Tub', 'Tap', 'Ten']},
+      {'prompt': 'Which sea friend has the short "o" sound?', 'audio': 'Octopus', 'ans': 'Octopus', 'opts': ['Octopus', 'Ostrich', 'Otter', 'Owl']},
+      {'prompt': 'Which kitchen helper has the "ot" sound?', 'audio': 'Pot', 'ans': 'Pot', 'opts': ['Pot', 'Pet', 'Pat', 'Pup']},
+      {'prompt': 'Which spinning toy has the "op" sound?', 'audio': 'Top', 'ans': 'Top', 'opts': ['Top', 'Tub', 'Tap', 'Ten']},
 
       // Unit 7: Short u (-ug, -up, -ud)
-      {'prompt': 'Listen to the relaxed short u sound /ʌg/: Which little crawler matches?', 'audio': 'Bug', 'ans': 'Bug', 'opts': ['Bug', 'Bag', 'Big', 'Bat']},
-      {'prompt': 'Listen to the word family /ʌp/ "up": Which teacup friend matches?', 'audio': 'Cup', 'ans': 'Cup', 'opts': ['Cup', 'Cap', 'Cat', 'Cot']},
-      {'prompt': 'Listen to the friendly pup sound /ʌp/: Which pet matches?', 'audio': 'Pup', 'ans': 'Pup', 'opts': ['Pup', 'Pig', 'Pot', 'Pan']},
+      {'prompt': 'Which little friend has the "ug" sound?', 'audio': 'Bug', 'ans': 'Bug', 'opts': ['Bug', 'Bag', 'Big', 'Bat']},
+      {'prompt': 'Which cup friend has the "up" sound?', 'audio': 'Cup', 'ans': 'Cup', 'opts': ['Cup', 'Cap', 'Cat', 'Cot']},
+      {'prompt': 'Which cute pup has the "up" sound?', 'audio': 'Pup', 'ans': 'Pup', 'opts': ['Pup', 'Pig', 'Pot', 'Pan']},
 
       // Unit 8: Short u (-ut, -ub, -un)
-      {'prompt': 'Listen to the word family /ʌt/ "ut": Which crunchy seed matches?', 'audio': 'Nut', 'ans': 'Nut', 'opts': ['Nut', 'Net', 'Not', 'Nib']},
-      {'prompt': 'Listen to the word family /ʌb/ "ub": Which bath friend matches?', 'audio': 'Tub', 'ans': 'Tub', 'opts': ['Tub', 'Top', 'Tap', 'Tin']},
-      {'prompt': 'Listen to the word family /ʌn/ "un": Which bakery treat matches?', 'audio': 'Bun', 'ans': 'Bun', 'opts': ['Bun', 'Bat', 'Bin', 'Bed']},
+      {'prompt': 'Which crunchy seed has the "ut" sound?', 'audio': 'Nut', 'ans': 'Nut', 'opts': ['Nut', 'Net', 'Not', 'Nib']},
+      {'prompt': 'Which warm bath has the "ub" sound?', 'audio': 'Tub', 'ans': 'Tub', 'opts': ['Tub', 'Top', 'Tap', 'Tin']},
+      {'prompt': 'Which bakery treat has the "un" sound?', 'audio': 'Bun', 'ans': 'Bun', 'opts': ['Bun', 'Bat', 'Bin', 'Bed']},
     ];
 
     for (int i = 0; i < lvl2Listening.length; i++) {
@@ -441,44 +441,44 @@ class CurriculumSeeds {
     // 1. Level 3 Listening Exercises (Magic e & Vowel Teams across 8 Units)
     final lvl3Listening = [
       // Unit 1: Long a (a_e Magic e)
-      {'prompt': 'Listen to the Long a sound /eɪ/: Which sweet treat is this?', 'audio': 'Cake', 'ans': 'Cake', 'opts': ['Cake', 'Cat', 'Cap', 'Can']},
-      {'prompt': 'Listen to the Magic e sound: Which word says its own name /eɪ/?', 'audio': 'Lake', 'ans': 'Lake', 'opts': ['Lake', 'Lock', 'Lip', 'Log']},
-      {'prompt': 'Listen to the Magic e word /eɪm/: Which word matches?', 'audio': 'Game', 'ans': 'Game', 'opts': ['Game', 'Gum', 'Got', 'Gem']},
+      {'prompt': 'Listen to the Long a sound: Which sweet treat is this?', 'audio': 'Cake', 'ans': 'Cake', 'opts': ['Cake', 'Cat', 'Cap', 'Can']},
+      {'prompt': 'Listen to the Magic e sound: Which word says its own name?', 'audio': 'Lake', 'ans': 'Lake', 'opts': ['Lake', 'Lock', 'Lip', 'Log']},
+      {'prompt': 'Listen to the Magic e word: Which word matches?', 'audio': 'Game', 'ans': 'Game', 'opts': ['Game', 'Gum', 'Got', 'Gem']},
 
       // Unit 2: Long i (i_e Magic e)
-      {'prompt': 'Listen to the Long i sound /aɪ/: Which riding friend is this?', 'audio': 'Bike', 'ans': 'Bike', 'opts': ['Bike', 'Back', 'Box', 'Bug']},
-      {'prompt': 'Listen to the Magic e sound /aɪt/: Which flying friend matches?', 'audio': 'Kite', 'ans': 'Kite', 'opts': ['Kite', 'Kit', 'Kid', 'Key']},
-      {'prompt': 'Listen to the Long i number sound /aɪv/: Which number matches?', 'audio': 'Five', 'ans': 'Five', 'opts': ['Five', 'Fox', 'Fan', 'Fin']},
+      {'prompt': 'Listen to the Long i sound: Which riding friend is this?', 'audio': 'Bike', 'ans': 'Bike', 'opts': ['Bike', 'Back', 'Box', 'Bug']},
+      {'prompt': 'Listen to the Magic e sound: Which flying friend matches?', 'audio': 'Kite', 'ans': 'Kite', 'opts': ['Kite', 'Kit', 'Kid', 'Key']},
+      {'prompt': 'Listen to the Long i number sound: Which number matches?', 'audio': 'Five', 'ans': 'Five', 'opts': ['Five', 'Fox', 'Fan', 'Fin']},
 
       // Unit 3: Long o & u (o_e, u_e Magic e)
-      {'prompt': 'Listen to the Long o Magic e sound /oʊn/: Which word matches?', 'audio': 'Bone', 'ans': 'Bone', 'opts': ['Bone', 'Bun', 'Bin', 'Bat']},
-      {'prompt': 'Listen to the Long o flower sound /oʊz/: Which flower matches?', 'audio': 'Rose', 'ans': 'Rose', 'opts': ['Rose', 'Rat', 'Red', 'Rug']},
-      {'prompt': 'Listen to the Long u Magic e sound /juːb/: Which 3D shape matches?', 'audio': 'Cube', 'ans': 'Cube', 'opts': ['Cube', 'Cub', 'Cup', 'Cap']},
+      {'prompt': 'Listen to the Long o Magic e sound: Which word matches?', 'audio': 'Bone', 'ans': 'Bone', 'opts': ['Bone', 'Bun', 'Bin', 'Bat']},
+      {'prompt': 'Listen to the Long o flower sound: Which flower matches?', 'audio': 'Rose', 'ans': 'Rose', 'opts': ['Rose', 'Rat', 'Red', 'Rug']},
+      {'prompt': 'Listen to the Long u Magic e sound: Which 3D shape matches?', 'audio': 'Cube', 'ans': 'Cube', 'opts': ['Cube', 'Cub', 'Cup', 'Cap']},
 
       // Unit 4: Long a (ai, ay Vowel Teams)
-      {'prompt': 'Listen to the Vowel Team ai sound /eɪn/: Which weather matches?', 'audio': 'Rain', 'ans': 'Rain', 'opts': ['Rain', 'Ran', 'Rug', 'Rat']},
-      {'prompt': 'Listen to the Vowel Team ai sound /eɪl/: Which slow friend matches?', 'audio': 'Snail', 'ans': 'Snail', 'opts': ['Snail', 'Snake', 'Sun', 'Six']},
-      {'prompt': 'Listen to the Vowel Team ay sound /eɪ/: Which serving dish matches?', 'audio': 'Tray', 'ans': 'Tray', 'opts': ['Tray', 'Tub', 'Top', 'Tin']},
+      {'prompt': 'Listen to the Vowel Team ai sound: Which weather matches?', 'audio': 'Rain', 'ans': 'Rain', 'opts': ['Rain', 'Ran', 'Rug', 'Rat']},
+      {'prompt': 'Listen to the Vowel Team ai sound: Which slow friend matches?', 'audio': 'Snail', 'ans': 'Snail', 'opts': ['Snail', 'Snake', 'Sun', 'Six']},
+      {'prompt': 'Listen to the Vowel Team ay sound: Which serving dish matches?', 'audio': 'Tray', 'ans': 'Tray', 'opts': ['Tray', 'Tub', 'Top', 'Tin']},
 
       // Unit 5: Long e (ee, ea, ey, y Vowel Teams)
-      {'prompt': 'Listen to the Long e sound /iː/: Which buzzing friend matches?', 'audio': 'Bee', 'ans': 'Bee', 'opts': ['Bee', 'Bat', 'Bed', 'Bug']},
-      {'prompt': 'Listen to the Vowel Team ea sound /iːf/: Which plant part matches?', 'audio': 'Leaf', 'ans': 'Leaf', 'opts': ['Leaf', 'Log', 'Lip', 'Lid']},
-      {'prompt': 'Listen to the Vowel Team ey sound /iː/: Which helper unlocks doors?', 'audio': 'Key', 'ans': 'Key', 'opts': ['Key', 'Kid', 'Kit', 'Kite']},
+      {'prompt': 'Listen to the Long e sound: Which buzzing friend matches?', 'audio': 'Bee', 'ans': 'Bee', 'opts': ['Bee', 'Bat', 'Bed', 'Bug']},
+      {'prompt': 'Listen to the Vowel Team ea sound: Which plant part matches?', 'audio': 'Leaf', 'ans': 'Leaf', 'opts': ['Leaf', 'Log', 'Lip', 'Lid']},
+      {'prompt': 'Listen to the Vowel Team ey sound: Which helper unlocks doors?', 'audio': 'Key', 'ans': 'Key', 'opts': ['Key', 'Kid', 'Kit', 'Kite']},
 
       // Unit 6: Long i (igh, ie, y Special Spellings)
-      {'prompt': 'Listen to the Special Spelling igh /aɪt/: Which bright word matches?', 'audio': 'Light', 'ans': 'Light', 'opts': ['Light', 'Lip', 'Lid', 'Lake']},
-      {'prompt': 'Listen to the Long i sound /aɪ/: Which sweet pie matches?', 'audio': 'Pie', 'ans': 'Pie', 'opts': ['Pie', 'Pan', 'Pig', 'Pot']},
-      {'prompt': 'Listen to the -y Long i sound /aɪ/: Which sky flyer matches?', 'audio': 'Fly', 'ans': 'Fly', 'opts': ['Fly', 'Fan', 'Fin', 'Fig']},
+      {'prompt': 'Listen to the Special Spelling igh: Which bright word matches?', 'audio': 'Light', 'ans': 'Light', 'opts': ['Light', 'Lip', 'Lid', 'Lake']},
+      {'prompt': 'Listen to the Long i sound: Which sweet pie matches?', 'audio': 'Pie', 'ans': 'Pie', 'opts': ['Pie', 'Pan', 'Pig', 'Pot']},
+      {'prompt': 'Listen to the -y Long i sound: Which sky flyer matches?', 'audio': 'Fly', 'ans': 'Fly', 'opts': ['Fly', 'Fan', 'Fin', 'Fig']},
 
       // Unit 7: Long o (oa, ow Vowel Teams)
-      {'prompt': 'Listen to the Vowel Team oa sound /oʊt/: Which boat matches?', 'audio': 'Boat', 'ans': 'Boat', 'opts': ['Boat', 'Bat', 'Bed', 'Bun']},
-      {'prompt': 'Listen to the Vowel Team oa sound /oʊt/: Which friendly animal matches?', 'audio': 'Goat', 'ans': 'Goat', 'opts': ['Goat', 'Gift', 'Gum', 'Get']},
-      {'prompt': 'Listen to the Vowel Team ow sound /oʊ/: Which winter weather matches?', 'audio': 'Snow', 'ans': 'Snow', 'opts': ['Snow', 'Sun', 'Six', 'Sub']},
+      {'prompt': 'Listen to the Vowel Team oa sound: Which boat matches?', 'audio': 'Boat', 'ans': 'Boat', 'opts': ['Boat', 'Bat', 'Bed', 'Bun']},
+      {'prompt': 'Listen to the Vowel Team oa sound: Which friendly animal matches?', 'audio': 'Goat', 'ans': 'Goat', 'opts': ['Goat', 'Gift', 'Gum', 'Get']},
+      {'prompt': 'Listen to the Vowel Team ow sound: Which winter weather matches?', 'audio': 'Snow', 'ans': 'Snow', 'opts': ['Snow', 'Sun', 'Six', 'Sub']},
 
       // Unit 8: Long u (ue, ui, oo Fluency)
-      {'prompt': 'Listen to the Long u color sound /uː/: Which color matches?', 'audio': 'Blue', 'ans': 'Blue', 'opts': ['Blue', 'Bat', 'Bag', 'Bed']},
-      {'prompt': 'Listen to the Vowel Team ui sound /uːs/: Which fresh drink matches?', 'audio': 'Juice', 'ans': 'Juice', 'opts': ['Juice', 'Jam', 'Jet', 'Jug']},
-      {'prompt': 'Listen to the Vowel Team oo sound /uːn/: Which glowing night friend matches?', 'audio': 'Moon', 'ans': 'Moon', 'opts': ['Moon', 'Mop', 'Mug', 'Map']},
+      {'prompt': 'Listen to the Long u color sound: Which color matches?', 'audio': 'Blue', 'ans': 'Blue', 'opts': ['Blue', 'Bat', 'Bag', 'Bed']},
+      {'prompt': 'Listen to the Vowel Team ui sound: Which fresh drink matches?', 'audio': 'Juice', 'ans': 'Juice', 'opts': ['Juice', 'Jam', 'Jet', 'Jug']},
+      {'prompt': 'Listen to the Vowel Team oo sound: Which glowing night friend matches?', 'audio': 'Moon', 'ans': 'Moon', 'opts': ['Moon', 'Mop', 'Mug', 'Map']},
     ];
 
     for (int i = 0; i < lvl3Listening.length; i++) {
@@ -637,44 +637,44 @@ class CurriculumSeeds {
     // 1. Level 4 Listening Exercises (Blends & Digraphs Units 1–8)
     final lvl4Listening = [
       // Unit 1: L-Blends (bl, cl, fl, gl, pl, sl)
-      {'prompt': 'Listen to the L-blend sound /bl/: Which cozy item matches?', 'audio': 'Blanket', 'ans': 'Blanket', 'opts': ['Blanket', 'Clock', 'Flag', 'Slide']},
-      {'prompt': 'Listen to the L-blend sound /kl/: Which ticking friend matches?', 'audio': 'Clock', 'ans': 'Clock', 'opts': ['Clock', 'Glass', 'Plane', 'Blanket']},
-      {'prompt': 'Listen to the L-blend sound /fl/: Which waving item matches?', 'audio': 'Flag', 'ans': 'Flag', 'opts': ['Flag', 'Slide', 'Plane', 'Clock']},
+      {'prompt': 'Listen to the L-blend sound: Which cozy item matches?', 'audio': 'Blanket', 'ans': 'Blanket', 'opts': ['Blanket', 'Clock', 'Flag', 'Slide']},
+      {'prompt': 'Listen to the L-blend sound: Which ticking friend matches?', 'audio': 'Clock', 'ans': 'Clock', 'opts': ['Clock', 'Glass', 'Plane', 'Blanket']},
+      {'prompt': 'Listen to the L-blend sound: Which waving item matches?', 'audio': 'Flag', 'ans': 'Flag', 'opts': ['Flag', 'Slide', 'Plane', 'Clock']},
 
       // Unit 2: R-Blends (br, cr, dr, fr, gr, tr)
-      {'prompt': 'Listen to the R-blend sound /br/: Which breakfast food matches?', 'audio': 'Bread', 'ans': 'Bread', 'opts': ['Bread', 'Crab', 'Drum', 'Frog']},
-      {'prompt': 'Listen to the R-blend sound /kr/: Which beach friend matches?', 'audio': 'Crab', 'ans': 'Crab', 'opts': ['Crab', 'Grapes', 'Truck', 'Drum']},
-      {'prompt': 'Listen to the R-blend sound /dr/: Which musical instrument matches?', 'audio': 'Drum', 'ans': 'Drum', 'opts': ['Drum', 'Frog', 'Bread', 'Truck']},
+      {'prompt': 'Listen to the R-blend sound: Which breakfast food matches?', 'audio': 'Bread', 'ans': 'Bread', 'opts': ['Bread', 'Crab', 'Drum', 'Frog']},
+      {'prompt': 'Listen to the R-blend sound: Which beach friend matches?', 'audio': 'Crab', 'ans': 'Crab', 'opts': ['Crab', 'Grapes', 'Truck', 'Drum']},
+      {'prompt': 'Listen to the R-blend sound: Which musical instrument matches?', 'audio': 'Drum', 'ans': 'Drum', 'opts': ['Drum', 'Frog', 'Bread', 'Truck']},
 
       // Unit 3: S-Blends (sn, sp, st, sw, sm, sk)
-      {'prompt': 'Listen to the S-blend sound /sn/: Which garden friend matches?', 'audio': 'Snail', 'ans': 'Snail', 'opts': ['Snail', 'Spoon', 'Star', 'Swan']},
-      {'prompt': 'Listen to the S-blend sound /sp/: Which kitchen helper matches?', 'audio': 'Spoon', 'ans': 'Spoon', 'opts': ['Spoon', 'Star', 'Sweater', 'Spider']},
-      {'prompt': 'Listen to the S-blend sound /st/: Which night sky friend matches?', 'audio': 'Star', 'ans': 'Star', 'opts': ['Star', 'Snail', 'Swan', 'Spider']},
+      {'prompt': 'Listen to the S-blend sound: Which garden friend matches?', 'audio': 'Snail', 'ans': 'Snail', 'opts': ['Snail', 'Spoon', 'Star', 'Swan']},
+      {'prompt': 'Listen to the S-blend sound: Which kitchen helper matches?', 'audio': 'Spoon', 'ans': 'Spoon', 'opts': ['Spoon', 'Star', 'Sweater', 'Spider']},
+      {'prompt': 'Listen to the S-blend sound: Which night sky friend matches?', 'audio': 'Star', 'ans': 'Star', 'opts': ['Star', 'Snail', 'Swan', 'Spider']},
 
       // Unit 4: Digraphs (ch, tch, sh)
-      {'prompt': 'Listen to the Digraph /tʃ/ "ch": Which furniture matches?', 'audio': 'Chair', 'ans': 'Chair', 'opts': ['Chair', 'Chick', 'Sheep', 'Ship']},
-      {'prompt': 'Listen to the Digraph /tʃ/ "tch": Which time helper matches?', 'audio': 'Watch', 'ans': 'Watch', 'opts': ['Watch', 'Shell', 'Ship', 'Chick']},
-      {'prompt': 'Listen to the Digraph /ʃ/ "sh": Which woolly friend matches?', 'audio': 'Sheep', 'ans': 'Sheep', 'opts': ['Sheep', 'Ship', 'Shell', 'Chair']},
+      {'prompt': 'Listen to the Digraph "ch": Which furniture matches?', 'audio': 'Chair', 'ans': 'Chair', 'opts': ['Chair', 'Chick', 'Sheep', 'Ship']},
+      {'prompt': 'Listen to the Digraph "tch": Which time helper matches?', 'audio': 'Watch', 'ans': 'Watch', 'opts': ['Watch', 'Shell', 'Ship', 'Chick']},
+      {'prompt': 'Listen to the Digraph "sh": Which woolly friend matches?', 'audio': 'Sheep', 'ans': 'Sheep', 'opts': ['Sheep', 'Ship', 'Shell', 'Chair']},
 
       // Unit 5: Digraphs (th, wh, ph)
-      {'prompt': 'Listen to the Digraph /θ/ "th": Which lucky number matches?', 'audio': 'Three', 'ans': 'Three', 'opts': ['Three', 'Whale', 'Wheel', 'Phone']},
-      {'prompt': 'Listen to the Digraph /w/ "wh": Which ocean giant matches?', 'audio': 'Whale', 'ans': 'Whale', 'opts': ['Whale', 'Wheel', 'Whistle', 'Dolphin']},
-      {'prompt': 'Listen to the Digraph /f/ "ph": Which communication tool matches?', 'audio': 'Phone', 'ans': 'Phone', 'opts': ['Phone', 'Dolphin', 'Whale', 'Three']},
+      {'prompt': 'Listen to the Digraph "th": Which lucky number matches?', 'audio': 'Three', 'ans': 'Three', 'opts': ['Three', 'Whale', 'Wheel', 'Phone']},
+      {'prompt': 'Listen to the Digraph "wh": Which ocean giant matches?', 'audio': 'Whale', 'ans': 'Whale', 'opts': ['Whale', 'Wheel', 'Whistle', 'Dolphin']},
+      {'prompt': 'Listen to the Digraph "ph": Which communication tool matches?', 'audio': 'Phone', 'ans': 'Phone', 'opts': ['Phone', 'Dolphin', 'Whale', 'Three']},
 
       // Unit 6: Silent & Special Pairs (kn, wr, mb, ck, qu)
-      {'prompt': 'Listen to the Silent k /n/ sound: Which castle warrior matches?', 'audio': 'Knight', 'ans': 'Knight', 'opts': ['Knight', 'Wreath', 'Lamb', 'Duck']},
-      {'prompt': 'Listen to the Silent w /r/ sound: Which festive ring matches?', 'audio': 'Wreath', 'ans': 'Wreath', 'opts': ['Wreath', 'Knight', 'Lamb', 'Queen']},
-      {'prompt': 'Listen to the Silent b /m/ sound: Which gentle friend matches?', 'audio': 'Lamb', 'ans': 'Lamb', 'opts': ['Lamb', 'Duck', 'Quilt', 'Queen']},
+      {'prompt': 'Listen to the Silent k sound: Which castle warrior matches?', 'audio': 'Knight', 'ans': 'Knight', 'opts': ['Knight', 'Wreath', 'Lamb', 'Duck']},
+      {'prompt': 'Listen to the Silent w sound: Which festive ring matches?', 'audio': 'Wreath', 'ans': 'Wreath', 'opts': ['Wreath', 'Knight', 'Lamb', 'Queen']},
+      {'prompt': 'Listen to the Silent b sound: Which gentle friend matches?', 'audio': 'Lamb', 'ans': 'Lamb', 'opts': ['Lamb', 'Duck', 'Quilt', 'Queen']},
 
       // Unit 7: Ending Teams (nt, nk, ng, nd, ll)
-      {'prompt': 'Listen to the Ending blend /nt/: Which camping home matches?', 'audio': 'Tent', 'ans': 'Tent', 'opts': ['Tent', 'Bank', 'Ring', 'Bell']},
-      {'prompt': 'Listen to the Ending sound /ŋk/: Where do we save coins?', 'audio': 'Bank', 'ans': 'Bank', 'opts': ['Bank', 'Ring', 'Swing', 'Pond']},
-      {'prompt': 'Listen to the Ending sound /ŋ/ "ng": Which sparkly jewelry matches?', 'audio': 'Ring', 'ans': 'Ring', 'opts': ['Ring', 'Swing', 'Pond', 'Bell']},
+      {'prompt': 'Listen to the Ending blend: Which camping home matches?', 'audio': 'Tent', 'ans': 'Tent', 'opts': ['Tent', 'Bank', 'Ring', 'Bell']},
+      {'prompt': 'Listen to the Ending sound: Where do we save coins?', 'audio': 'Bank', 'ans': 'Bank', 'opts': ['Bank', 'Ring', 'Swing', 'Pond']},
+      {'prompt': 'Listen to the Ending sound "ng": Which sparkly jewelry matches?', 'audio': 'Ring', 'ans': 'Ring', 'opts': ['Ring', 'Swing', 'Pond', 'Bell']},
 
       // Unit 8: Final Blends & Soft c/g (lt, mp, sk, st, c, g)
-      {'prompt': 'Listen to the Final blend /lt/: Which waist accessory matches?', 'audio': 'Belt', 'ans': 'Belt', 'opts': ['Belt', 'Lamp', 'Desk', 'Nest']},
-      {'prompt': 'Listen to the Final blend /mp/: Which glowing light matches?', 'audio': 'Lamp', 'ans': 'Lamp', 'opts': ['Lamp', 'Belt', 'Desk', 'Circus']},
-      {'prompt': 'Listen to the Soft c sound /s/: Which fun show matches?', 'audio': 'Circus', 'ans': 'Circus', 'opts': ['Circus', 'Giraffe', 'Desk', 'Nest']},
+      {'prompt': 'Listen to the Final blend: Which waist accessory matches?', 'audio': 'Belt', 'ans': 'Belt', 'opts': ['Belt', 'Lamp', 'Desk', 'Nest']},
+      {'prompt': 'Listen to the Final blend: Which glowing light matches?', 'audio': 'Lamp', 'ans': 'Lamp', 'opts': ['Lamp', 'Belt', 'Desk', 'Circus']},
+      {'prompt': 'Listen to the Soft c sound: Which fun show matches?', 'audio': 'Circus', 'ans': 'Circus', 'opts': ['Circus', 'Giraffe', 'Desk', 'Nest']},
     ];
 
     for (int i = 0; i < lvl4Listening.length; i++) {
@@ -832,39 +832,39 @@ class CurriculumSeeds {
     // 1. Level 5 Listening Exercises (Advanced Phonics Units 1–8)
     final lvl5Listening = [
       // Unit 1: R-Controlled (ar, or)
-      {'prompt': 'Listen to the R-controlled sound /ɑːr/ "ar": Which vehicle matches?', 'audio': 'Car', 'ans': 'Car', 'opts': ['Car', 'Star', 'Park', 'Farm']},
-      {'prompt': 'Listen to the R-controlled sound /ɔːr/ "or": Which farm friend matches?', 'audio': 'Horse', 'ans': 'Horse', 'opts': ['Horse', 'Corn', 'Car', 'Star']},
-      {'prompt': 'Listen to the R-controlled sound /ɑːr/ "ar": Which green land matches?', 'audio': 'Farm', 'ans': 'Farm', 'opts': ['Farm', 'Corn', 'Horse', 'Park']},
+      {'prompt': 'Listen to the R-controlled sound "ar": Which vehicle matches?', 'audio': 'Car', 'ans': 'Car', 'opts': ['Car', 'Star', 'Park', 'Farm']},
+      {'prompt': 'Listen to the R-controlled sound "or": Which farm friend matches?', 'audio': 'Horse', 'ans': 'Horse', 'opts': ['Horse', 'Corn', 'Car', 'Star']},
+      {'prompt': 'Listen to the R-controlled sound "ar": Which green land matches?', 'audio': 'Farm', 'ans': 'Farm', 'opts': ['Farm', 'Corn', 'Horse', 'Park']},
 
       // Unit 2: R-Controlled (er, ir, ur)
-      {'prompt': 'Listen to the R-controlled sound /ɜːr/ "ir": Which singing friend matches?', 'audio': 'Bird', 'ans': 'Bird', 'opts': ['Bird', 'Girl', 'Turtle', 'Nurse']},
-      {'prompt': 'Listen to the R-controlled sound /ɜːr/ "ur": Which slow reptile matches?', 'audio': 'Turtle', 'ans': 'Turtle', 'opts': ['Turtle', 'Purse', 'Nurse', 'Bird']},
-      {'prompt': 'Listen to the R-controlled sound /ɜːr/ "ur": Which medical helper matches?', 'audio': 'Nurse', 'ans': 'Nurse', 'opts': ['Nurse', 'Purse', 'Girl', 'Turtle']},
+      {'prompt': 'Listen to the R-controlled sound "ir": Which singing friend matches?', 'audio': 'Bird', 'ans': 'Bird', 'opts': ['Bird', 'Girl', 'Turtle', 'Nurse']},
+      {'prompt': 'Listen to the R-controlled sound "ur": Which slow reptile matches?', 'audio': 'Turtle', 'ans': 'Turtle', 'opts': ['Turtle', 'Purse', 'Nurse', 'Bird']},
+      {'prompt': 'Listen to the R-controlled sound "ur": Which medical helper matches?', 'audio': 'Nurse', 'ans': 'Nurse', 'opts': ['Nurse', 'Purse', 'Girl', 'Turtle']},
 
       // Unit 3: Diphthongs (oi, oy)
-      {'prompt': 'Listen to the Diphthong sound /ɔɪ/ "oi": Which shiny coin matches?', 'audio': 'Coin', 'ans': 'Coin', 'opts': ['Coin', 'Point', 'Boil', 'Boy']},
-      {'prompt': 'Listen to the Diphthong sound /ɔɪ/ "oy": Which playful item matches?', 'audio': 'Toy', 'ans': 'Toy', 'opts': ['Toy', 'Boy', 'Royal', 'Coin']},
-      {'prompt': 'Listen to the Diphthong sound /ɔɪ/ "oy": Which noble palace word matches?', 'audio': 'Royal', 'ans': 'Royal', 'opts': ['Royal', 'Boil', 'Point', 'Toy']},
+      {'prompt': 'Listen to the Diphthong sound "oi": Which shiny coin matches?', 'audio': 'Coin', 'ans': 'Coin', 'opts': ['Coin', 'Point', 'Boil', 'Boy']},
+      {'prompt': 'Listen to the Diphthong sound "oy": Which playful item matches?', 'audio': 'Toy', 'ans': 'Toy', 'opts': ['Toy', 'Boy', 'Royal', 'Coin']},
+      {'prompt': 'Listen to the Diphthong sound "oy": Which noble palace word matches?', 'audio': 'Royal', 'ans': 'Royal', 'opts': ['Royal', 'Boil', 'Point', 'Toy']},
 
       // Unit 4: Diphthongs (ou, ow)
-      {'prompt': 'Listen to the Diphthong sound /aʊ/ "ou": Which cozy home matches?', 'audio': 'House', 'ans': 'House', 'opts': ['House', 'Mouse', 'Cloud', 'Cow']},
-      {'prompt': 'Listen to the Diphthong sound /aʊ/ "ow": Which night bird matches?', 'audio': 'Owl', 'ans': 'Owl', 'opts': ['Owl', 'Cow', 'Town', 'House']},
-      {'prompt': 'Listen to the Diphthong sound /aʊ/ "ou": Which fluffy sky shape matches?', 'audio': 'Cloud', 'ans': 'Cloud', 'opts': ['Cloud', 'Mouse', 'Town', 'Cow']},
+      {'prompt': 'Listen to the Diphthong sound "ou": Which cozy home matches?', 'audio': 'House', 'ans': 'House', 'opts': ['House', 'Mouse', 'Cloud', 'Cow']},
+      {'prompt': 'Listen to the Diphthong sound "ow": Which night bird matches?', 'audio': 'Owl', 'ans': 'Owl', 'opts': ['Owl', 'Cow', 'Town', 'House']},
+      {'prompt': 'Listen to the Diphthong sound "ou": Which fluffy sky shape matches?', 'audio': 'Cloud', 'ans': 'Cloud', 'opts': ['Cloud', 'Mouse', 'Town', 'Cow']},
 
       // Unit 5: Variant Vowels (oo, au, aw)
-      {'prompt': 'Listen to the Variant Vowel sound /ʊ/ "oo": Which reading friend matches?', 'audio': 'Book', 'ans': 'Book', 'opts': ['Book', 'Moon', 'Spoon', 'Saw']},
-      {'prompt': 'Listen to the Variant Vowel sound /ɔː/ "aw": Which woodworking tool matches?', 'audio': 'Saw', 'ans': 'Saw', 'opts': ['Saw', 'Claw', 'Straw', 'Book']},
-      {'prompt': 'Listen to the Variant Vowel sound /ɔː/ "aw": Which drink helper matches?', 'audio': 'Straw', 'ans': 'Straw', 'opts': ['Straw', 'Claw', 'Moon', 'Spoon']},
+      {'prompt': 'Listen to the Variant Vowel sound "oo": Which reading friend matches?', 'audio': 'Book', 'ans': 'Book', 'opts': ['Book', 'Moon', 'Spoon', 'Saw']},
+      {'prompt': 'Listen to the Variant Vowel sound "aw": Which woodworking tool matches?', 'audio': 'Saw', 'ans': 'Saw', 'opts': ['Saw', 'Claw', 'Straw', 'Book']},
+      {'prompt': 'Listen to the Variant Vowel sound "aw": Which drink helper matches?', 'audio': 'Straw', 'ans': 'Straw', 'opts': ['Straw', 'Claw', 'Moon', 'Spoon']},
 
       // Unit 6: Soft c & Soft g (ce, ci, cy, ge, gi, dge)
-      {'prompt': 'Listen to the Soft c sound /s/ "ci": Which big town matches?', 'audio': 'City', 'ans': 'City', 'opts': ['City', 'Pencil', 'Gem', 'Bridge']},
-      {'prompt': 'Listen to the Soft c sound /s/ "ci": Which writing tool matches?', 'audio': 'Pencil', 'ans': 'Pencil', 'opts': ['Pencil', 'City', 'Badge', 'Giraffe']},
-      {'prompt': 'Listen to the Soft g sound /dʒ/ "dge": Which river crossing matches?', 'audio': 'Bridge', 'ans': 'Bridge', 'opts': ['Bridge', 'Badge', 'Gem', 'City']},
+      {'prompt': 'Listen to the Soft c sound "ci": Which big town matches?', 'audio': 'City', 'ans': 'City', 'opts': ['City', 'Pencil', 'Gem', 'Bridge']},
+      {'prompt': 'Listen to the Soft c sound "ci": Which writing tool matches?', 'audio': 'Pencil', 'ans': 'Pencil', 'opts': ['Pencil', 'City', 'Badge', 'Giraffe']},
+      {'prompt': 'Listen to the Soft g sound "dge": Which river crossing matches?', 'audio': 'Bridge', 'ans': 'Bridge', 'opts': ['Bridge', 'Badge', 'Gem', 'City']},
 
       // Unit 7: Silent & Tricky Letters (kn, wr, mb, gh, ey)
-      {'prompt': 'Listen to the Silent w /r/ "wr": Which gift wrapping action matches?', 'audio': 'Wrap', 'ans': 'Wrap', 'opts': ['Wrap', 'Knight', 'Comb', 'Ghost']},
-      {'prompt': 'Listen to the Silent b /m/ "mb": Which hair grooming helper matches?', 'audio': 'Comb', 'ans': 'Comb', 'opts': ['Comb', 'Lamb', 'Ghost', 'Wrap']},
-      {'prompt': 'Listen to the Tricky gh /ɡ/: Which friendly white character matches?', 'audio': 'Ghost', 'ans': 'Ghost', 'opts': ['Ghost', 'Comb', 'Key', 'Wrap']},
+      {'prompt': 'Listen to the Silent w "wr": Which gift wrapping action matches?', 'audio': 'Wrap', 'ans': 'Wrap', 'opts': ['Wrap', 'Knight', 'Comb', 'Ghost']},
+      {'prompt': 'Listen to the Silent b "mb": Which hair grooming helper matches?', 'audio': 'Comb', 'ans': 'Comb', 'opts': ['Comb', 'Lamb', 'Ghost', 'Wrap']},
+      {'prompt': 'Listen to the Tricky gh: Which friendly white character matches?', 'audio': 'Ghost', 'ans': 'Ghost', 'opts': ['Ghost', 'Comb', 'Key', 'Wrap']},
 
       // Unit 8: Stories Sounds
       {'prompt': 'Listen to the sound from the Farm story: Which friend munches sweet corn?', 'audio': 'Horse', 'ans': 'Horse', 'opts': ['Horse', 'Bird', 'Cloud', 'City']},

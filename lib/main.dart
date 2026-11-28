@@ -1,6 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rive/rive.dart' show RiveNative;
 import 'core/config/supabase_config.dart';
 import 'core/theme/app_themes.dart';
 import 'data/local/app_database.dart';
@@ -11,6 +13,13 @@ import 'presentation/screens/auth/login_screen.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // 0. Initialize Rive Native C++ Renderer (required for ViewModel Enum & WebP assets)
+  try {
+    await RiveNative.init();
+  } catch (e) {
+    debugPrint('[Main] RiveNative init note: $e');
+  }
+
   // 1. Initialize SQLite Desktop Support (Windows / Linux / macOS)
   AppDatabase.initializePlatform();
 
@@ -20,8 +29,10 @@ void main() async {
   // 3. Initialize Secure Admin Keyring (with pre-computed PBKDF2 hash, zero plaintext PINs in code)
   await AdminSecureStorage().initializeDefaultAdminIfNeeded();
 
-  // 4. True Fullscreen Immersive Mode (hide Android bottom system navigation bar app-wide)
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  // 4. True Fullscreen Immersive Mode on mobile (browsers handle viewport directly)
+  if (!kIsWeb) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+  }
 
   runApp(
     const ProviderScope(
@@ -46,7 +57,9 @@ class _EnglishAcademyAppState extends ConsumerState<EnglishAcademyApp> {
     // Re-enforce sticky immersive fullscreen mode whenever app resumes from background
     _lifecycleListener = AppLifecycleListener(
       onResume: () {
-        SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+        if (!kIsWeb) {
+          SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
+        }
       },
     );
   }
@@ -78,6 +91,14 @@ class _EnglishAcademyAppState extends ConsumerState<EnglishAcademyApp> {
       title: 'Oxford & Cambridge Salon - English Academy',
       debugShowCheckedModeBanner: false,
       theme: theme,
+      builder: (context, child) {
+        final mq = MediaQuery.of(context);
+        final clampedScale = mq.textScaler.scale(1.0).clamp(0.85, 1.10);
+        return MediaQuery(
+          data: mq.copyWith(textScaler: TextScaler.linear(clampedScale)),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: const LoginScreen(),
     );
   }

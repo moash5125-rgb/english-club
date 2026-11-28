@@ -5,13 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/kids_state_manager.dart';
 import '../../../../core/services/offline_speech_service.dart';
 import '../../../../core/theme/app_themes.dart';
 import '../../../../core/widgets/tactile_press.dart';
 import '../../../../data/models/exercise_model.dart';
 import '../../../../data/models/level_model.dart';
-import '../../../../data/repositories/progress_repository.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_skeleton_loader.dart';
+import '../../../widgets/rewards/celebration_dialogs.dart';
 
 class YouthExerciseScreen extends ConsumerStatefulWidget {
   final LevelModel level;
@@ -217,13 +219,15 @@ class _YouthExerciseScreenState extends ConsumerState<YouthExerciseScreen>
     );
 
     ref.read(sessionProvider.notifier).updateUser(result.updatedUser);
+    await KidsStateManager.instance.addExplorerCoins(25);
+    await KidsStateManager.instance.addStarsToChestPool(15);
 
     if (!mounted) return;
 
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => _YouthCelebrationDialog(
+      builder: (ctx) => EpicYouthVictoryDialog(
         result: result,
         level: widget.level,
         skill: widget.skill,
@@ -240,8 +244,9 @@ class _YouthExerciseScreenState extends ConsumerState<YouthExerciseScreen>
     if (_isLoading) {
       return const Scaffold(
         backgroundColor: Color(0xFF0E131E),
-        body: Center(
-          child: CircularProgressIndicator(color: YouthNeonColors.primary),
+        body: AcademyLoadingSkeleton(
+          darkMode: true,
+          label: 'Loading Training Protocol...',
         ),
       );
     }
@@ -1145,136 +1150,6 @@ class _YouthExerciseScreenState extends ConsumerState<YouthExerciseScreen>
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// Cyber Celebration Dialog for Youth Track
-class _YouthCelebrationDialog extends StatelessWidget {
-  final LevelUnlockResult result;
-  final LevelModel level;
-  final String skill;
-  final VoidCallback onDone;
-
-  const _YouthCelebrationDialog({
-    required this.result,
-    required this.level,
-    required this.skill,
-    required this.onDone,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Container(
-        padding: const EdgeInsets.all(22),
-        decoration: BoxDecoration(
-          color: const Color(0xFF141C2E),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: YouthNeonColors.primary, width: 1.5),
-          boxShadow: [
-            BoxShadow(
-              color: YouthNeonColors.primary.withOpacity(0.35),
-              blurRadius: 24,
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: YouthNeonColors.primary.withOpacity(0.15),
-                border: Border.all(color: YouthNeonColors.primary, width: 1.5),
-              ),
-              child: const Icon(
-                Icons.bolt_rounded,
-                size: 36,
-                color: YouthNeonColors.primary,
-              ),
-            ),
-            const SizedBox(height: 16),
-
-            Text(
-              result.isLevelUnlocked ? 'PROTOCOL COMPLETE' : 'MODULE MASTERED',
-              style: GoogleFonts.jetBrainsMono(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
-                letterSpacing: 1.2,
-                color: YouthNeonColors.primary,
-              ),
-            ),
-            const SizedBox(height: 8),
-
-            Text(
-              result.isLevelUnlocked
-                  ? 'All 4 modules verified for Level ${level.levelNumber} ("${level.title}"). Level ${result.newLevelNumber} is now unlocked on the City Grid.'
-                  : 'Module "${skill.toUpperCase()}" synthesized successfully. Maintain streak cadence for next clearance.',
-              textAlign: TextAlign.center,
-              style: GoogleFonts.inter(fontSize: 12.5, color: Colors.white70, height: 1.4),
-            ),
-            const SizedBox(height: 18),
-
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildTag('STARS', '+${result.starsEarned}', YouthNeonColors.primary),
-                if (result.isLevelUnlocked) ...[
-                  const SizedBox(width: 10),
-                  _buildTag('TROPHY', '+1 UNLOCKED', YouthNeonColors.secondary),
-                ],
-              ],
-            ),
-            const SizedBox(height: 22),
-
-            GestureDetector(
-              onTap: onDone,
-              child: Container(
-                width: double.infinity,
-                height: 46,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(10),
-                  color: YouthNeonColors.primary,
-                ),
-                child: Center(
-                  child: Text(
-                    result.isLevelUnlocked ? 'RETURN TO MAP GRID' : 'CONTINUE',
-                    style: GoogleFonts.jetBrainsMono(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF001F24),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTag(String title, String val, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: const Color(0xFF0E131E),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.5)),
-      ),
-      child: Text(
-        '$title: $val',
-        style: GoogleFonts.jetBrainsMono(
-          fontSize: 11,
-          fontWeight: FontWeight.w700,
-          color: color,
-        ),
       ),
     );
   }

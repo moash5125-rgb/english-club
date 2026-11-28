@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/widgets/tactile_press.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_pillow_card.dart';
 import '../../../widgets/sponge_staggered_entrance.dart';
 import 'kids_map_screen.dart';
 
@@ -293,33 +294,16 @@ class _KidsSubTrackScreenState extends ConsumerState<KidsSubTrackScreen>
                               } catch (_) {}
                               _navigateToMap();
                             },
-                            child: Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(28),
-                              color: Colors.white,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFF3B82F6).withOpacity(0.12),
-                                  blurRadius: 20,
-                                  spreadRadius: 2,
-                                  offset: const Offset(0, 8),
-                                ),
-                                BoxShadow(
-                                  color: Colors.white.withOpacity(0.95),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, -3),
-                                ),
-                              ],
-                              border: Border.all(
-                                color: const Color(0xFFFFD54F),
-                                width: 2.2,
-                              ),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(26),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                            child: ClayPillowCard(
+                              borderRadius: 30,
+                              padding: EdgeInsets.zero,
+                              glowMode: ClayPillowGlow.gold,
+                              showInnerNest: false,
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(28),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
                                   // Top Hero Image Container
                                   Stack(
                                     children: [
@@ -529,24 +513,11 @@ class _KidsSubTrackScreenState extends ConsumerState<KidsSubTrackScreen>
                         SpongeStaggeredEntrance(
                           index: 1,
                           direction: AxisDirection.down,
-                          child: Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(24),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withOpacity(0.04),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                            border: Border.all(
-                              color: const Color(0xFFE2E8F0),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: Row(
+                          child: ClayPillowCard(
+                            borderRadius: 26,
+                            padding: const EdgeInsets.all(16),
+                            showInnerNest: false,
+                            child: Row(
                             children: [
                               Container(
                                 width: 50,
@@ -647,7 +618,8 @@ class _KidsSubTrackScreenState extends ConsumerState<KidsSubTrackScreen>
             Flexible(
               child: Text(
                 label,
-                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                softWrap: true,
                 style: GoogleFonts.fredoka(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w600,

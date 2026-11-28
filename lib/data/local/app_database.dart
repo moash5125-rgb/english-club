@@ -1,9 +1,6 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite/sqflite.dart';
 
+import 'app_database_platform.dart';
 import '../models/user_model.dart';
 import '../models/level_model.dart';
 import '../models/exercise_model.dart';
@@ -21,12 +18,9 @@ class AppDatabase {
     return _instance!;
   }
 
-  /// Initialises sqflite for desktop platforms (Windows, Linux, macOS)
+  /// Initialises sqflite for the active platform (Desktop FFI, Mobile SQLite, or Web IndexedDB).
   static void initializePlatform() {
-    if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
-      sqfliteFfiInit();
-      databaseFactory = databaseFactoryFfi;
-    }
+    initializePlatformDatabase();
   }
 
   Future<Database> get database async {
@@ -36,24 +30,8 @@ class AppDatabase {
   }
 
   Future<Database> _initDatabase() async {
-    initializePlatform();
-
-    String dbPath;
-    if (!kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS)) {
-      final docDir = await getApplicationDocumentsDirectory();
-      dbPath = p.join(docDir.path, 'english_academy_app', 'english_academy.db');
-      final directory = Directory(p.dirname(dbPath));
-      if (!await directory.exists()) {
-        await directory.create(recursive: true);
-      }
-    } else {
-      final defaultDatabasesPath = await getDatabasesPath();
-      dbPath = p.join(defaultDatabasesPath, 'english_academy.db');
-    }
-
-    return await openDatabase(
-      dbPath,
-      version: 7,
+    return openPlatformDatabase(
+      version: 9,
       onConfigure: (db) async {
         await db.execute('PRAGMA foreign_keys = ON;');
       },
@@ -63,8 +41,8 @@ class AppDatabase {
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
-    if (oldVersion < 7) {
-      // Re-seed kids track levels and complete curriculum exercises
+    if (oldVersion < 9) {
+      // Re-seed kids track levels and complete curriculum exercises with clean, child-friendly prompts
       await db.delete('levels', where: 'track = ?', whereArgs: ['kids']);
       await _seedDefaultLevels(db);
       await db.delete('exercises', where: 'level_id LIKE ?', whereArgs: ['kids_lvl_%']);

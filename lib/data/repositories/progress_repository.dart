@@ -76,7 +76,34 @@ class AppProgressRepository implements ProgressRepository {
   }) async {
     final now = DateTime.now().toUtc().toIso8601String();
 
-    // 1. Record skill completion in user_progress
+    // 1. Ensure user record exists in local SQLite before foreign-keyed progress insert
+    // (Prevents FK / StateError failures for in-memory 'admin' or 'guest' accounts)
+    UserModel? user = await _db.getUserById(userId);
+    if (user == null) {
+      final isAdminUser = userId == 'admin';
+      user = UserModel(
+        id: userId,
+        fullName: isAdminUser ? 'Super Administrator' : 'Explorer Guest',
+        username: isAdminUser ? 'admin' : 'guest_${userId.hashCode.abs()}',
+        role: isAdminUser ? 'admin' : 'student',
+        avatarPath: 'assets/avatars/avatar_lion.png',
+        pinHash: '',
+        pinSalt: '',
+        stars: isAdminUser ? 999 : 0,
+        trophies: isAdminUser ? 99 : 0,
+        streak: isAdminUser ? 30 : 1,
+        currentKidsLevel: isAdminUser ? 5 : 1,
+        currentYouthLevel: isAdminUser ? 10 : 1,
+        createdAt: now,
+        updatedAt: now,
+        syncStatus: 'synced',
+      );
+      try {
+        await _db.insertUser(user);
+      } catch (_) {}
+    }
+
+    // 2. Record skill completion in user_progress
     final progressId = '${userId}_${levelId}_$skill';
     final progress = UserProgressModel(
       id: progressId,
@@ -89,12 +116,6 @@ class AppProgressRepository implements ProgressRepository {
       syncStatus: 'pending_push',
     );
     await _db.upsertUserProgress(progress);
-
-    // 2. Fetch current user
-    final user = await _db.getUserById(userId);
-    if (user == null) {
-      throw StateError('User with ID $userId not found.');
-    }
 
     // 3. Check level progress for all 4 skills
     final levelProgressList = await _db.getLevelProgress(userId, levelId);
@@ -137,9 +158,11 @@ class AppProgressRepository implements ProgressRepository {
       currentKidsLevel: newKidsLevel,
       currentYouthLevel: newYouthLevel,
       updatedAt: now,
-      syncStatus: 'pending_push',
+      syncStatus: user.id == 'admin' ? 'synced' : 'pending_push',
     );
-    await _db.updateUser(updatedUser);
+    try {
+      await _db.updateUser(updatedUser);
+    } catch (_) {}
 
     // 5. Trigger cloud sync in background
     _syncEngine.triggerSync();

@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import '../../../../core/theme/app_themes.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_skeleton_loader.dart';
 import '../../../widgets/map/full_screen_scrollable_map.dart';
 import '../../../widgets/map/level_location_pin.dart';
 import 'youth_level_skills_screen.dart';
@@ -46,10 +47,9 @@ class _YouthMapScreenState extends ConsumerState<YouthMapScreen> {
     return Scaffold(
       backgroundColor: YouthNeonColors.background,
       body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Color(0xFF00E5FF)),
-              ),
+          ? const AcademyLoadingSkeleton(
+              darkMode: true,
+              label: 'Initializing Cyber City Grid...',
             )
           : FullScreenScrollableMap(
               mapAsset: 'assets/images/youth_map.png',

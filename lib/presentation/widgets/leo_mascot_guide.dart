@@ -3,7 +3,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
-import '../../core/services/offline_speech_service.dart';
 
 /// Chic Cloud Guidance Overlay (Replaces Mascot with elegant cloud bubble + realistic animated pointer)
 /// - Pure English text
@@ -48,7 +47,7 @@ class _LeoMascotOverlayState extends State<LeoMascotOverlay>
   late final Animation<double> _scaleAnimation;
   late final Animation<double> _slideAnimation;
   Timer? _dismissTimer;
-  bool _isSpeaking = false;
+  final bool _isSpeaking = false;
 
   @override
   void initState() {
@@ -84,15 +83,7 @@ class _LeoMascotOverlayState extends State<LeoMascotOverlay>
   }
 
   void _speakMessage() {
-    try {
-      setState(() => _isSpeaking = true);
-      OfflineSpeechService().speak(widget.message);
-      Future.delayed(const Duration(seconds: 4), () {
-        if (mounted) setState(() => _isSpeaking = false);
-      });
-    } catch (_) {
-      if (mounted) setState(() => _isSpeaking = false);
-    }
+    // Written guidance only: coaching cards never play TTS voiceovers.
   }
 
   void _handleDismiss() {

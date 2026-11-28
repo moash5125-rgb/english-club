@@ -110,11 +110,17 @@ class PinMorphingBoxState extends State<PinMorphingBox>
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final totalWidth = constraints.maxWidth;
-        const boxWidth = 44.0;
-        const boxHeight = 54.0;
-        const mergedWidth = 260.0;
-        final totalSpread = (boxWidth + 8) * widget.pinLength;
+        final totalWidth = constraints.maxWidth.isFinite && constraints.maxWidth > 0
+            ? constraints.maxWidth
+            : 320.0;
+        final boxGap = (totalWidth * 0.022).clamp(4.0, 8.0);
+        final boxWidth =
+            ((totalWidth - boxGap * (widget.pinLength - 1)) / widget.pinLength)
+                .clamp(30.0, 44.0);
+        final boxHeight = (boxWidth * 1.22).clamp(42.0, 54.0);
+        final mergedWidth = totalWidth.clamp(190.0, 260.0);
+        final totalSpread =
+            boxWidth * widget.pinLength + boxGap * (widget.pinLength - 1);
         final startX = (totalWidth - totalSpread) / 2;
 
         return AnimatedBuilder(
@@ -146,7 +152,7 @@ class PinMorphingBoxState extends State<PinMorphingBox>
                     // =========================================================
                     if (mergeT < 0.99)
                       ...List.generate(widget.pinLength, (index) {
-                        final naturalX = startX + index * (boxWidth + 8);
+                        final naturalX = startX + index * (boxWidth + boxGap);
                         // Glide from naturalX towards center X
                         final currentX = naturalX + (centerX - (naturalX + boxWidth / 2)) * mergeT;
                         final isFilled = index < widget.currentPin.length;

@@ -82,8 +82,16 @@ class ShaderWaterfallPainter extends CustomPainter {
     }
   }
 
+  static final Expando<List<ui.FragmentShader>> _shaderPoolCache =
+      Expando<List<ui.FragmentShader>>('waterfall_shader_pool');
+
   void _paintShaderWaterfalls(Canvas canvas, double width, double height) {
     final timeVal = animationValue * 2.0 * pi;
+    final program = fragmentProgram!;
+    final pool = _shaderPoolCache[program] ??= List<ui.FragmentShader>.generate(
+      waterfallBounds.length,
+      (_) => program.fragmentShader(),
+    );
 
     for (int i = 0; i < waterfallBounds.length; i++) {
       final normRect = waterfallBounds[i];
@@ -94,7 +102,7 @@ class ShaderWaterfallPainter extends CustomPainter {
         normRect.height * height,
       );
 
-      final shader = fragmentProgram!.fragmentShader();
+      final shader = pool[i];
       // uSize: width, height
       shader.setFloat(0, rect.width);
       shader.setFloat(1, rect.height);

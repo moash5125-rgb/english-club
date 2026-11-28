@@ -16,6 +16,9 @@ class OfflineSpeechService {
   bool _isSttInitialized = false;
   bool _isListening = false;
 
+  /// Monotonic token incremented on every stop/new speech to cancel stale sequences cleanly.
+  int _speechEpoch = 0;
+
   bool get isListening => _isListening;
   bool get isSttAvailable => _isSttInitialized;
 
@@ -43,7 +46,11 @@ class OfflineSpeechService {
             if (v is Map) {
               final locale = (v['locale'] ?? '').toString().toLowerCase();
               final name = (v['name'] ?? '').toString().toLowerCase();
-              if (locale.contains('en-us') && (name.contains('natural') || name.contains('enhanced') || name.contains('sfg') || name.contains('iol'))) {
+              if (locale.contains('en-us') &&
+                  (name.contains('natural') ||
+                      name.contains('enhanced') ||
+                      name.contains('sfg') ||
+                      name.contains('iol'))) {
                 await _flutterTts?.setVoice({'name': v['name'], 'locale': v['locale']});
                 break;
               }
@@ -80,27 +87,38 @@ class OfflineSpeechService {
     // Clean remaining plus signs, equals, quotes, and parens
     text = text.replaceAll('+', ', ').replaceAll('=', ' is ');
     text = text.replaceAll('"', '').replaceAll('(', '').replaceAll(')', '');
-    text = text.replaceAll('-', '');
+    text = text.replaceAll('-', ' ');
     // Clean excess spaces
     text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
     return text;
   }
 
+  /// Estimates natural playback time on Android/iOS TTS in case engine returns early.
+  int estimateDurationMs(String spokenText, {bool slow = false}) {
+    final words = spokenText.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+    final basePerWord = slow ? 580 : 420;
+    final perChar = slow ? 48 : 34;
+    return (words * basePerWord + spokenText.length * perChar).clamp(520, 4800);
+  }
+
   Future<void> speak(String text, {bool slow = false}) async {
+    final int myEpoch = ++_speechEpoch;
     try {
       if (!_isTtsInitialized) {
         await initTts();
       }
+      if (myEpoch != _speechEpoch) return;
       if (_flutterTts != null) {
         // ALWAYS stop any existing playback before speaking to prevent audio overlap
         await _flutterTts!.stop();
+        if (myEpoch != _speechEpoch) return;
         // Calibrated pacing: 0.42 for normal child speed, 0.30 for phonics slow speed
         await _flutterTts!.setSpeechRate(slow ? 0.30 : 0.42);
         await _flutterTts!.setPitch(1.0); // Natural, clear American voice
         await _flutterTts!.setLanguage('en-US');
 
         final spokenText = cleanForSpeech(text);
-        if (spokenText.isNotEmpty) {
+        if (spokenText.isNotEmpty && myEpoch == _speechEpoch) {
           await _flutterTts!.speak(spokenText);
         }
       }
@@ -109,10 +127,59 @@ class OfflineSpeechService {
     }
   }
 
+  /// Speaks [segments] strictly in sequence (e.g. Target Word -> Pause -> Praise/Celebration).
+  /// Cancels immediately if stopTts() or another speak() call happens in between!
+  Future<void> speakSequence(
+    List<String> segments, {
+    bool slowFirst = false,
+    int pauseBetweenMs = 220,
+  }) async {
+    final int myEpoch = ++_speechEpoch;
+    try {
+      if (!_isTtsInitialized) {
+        await initTts();
+      }
+      if (_flutterTts == null || myEpoch != _speechEpoch) return;
+
+      await _flutterTts!.stop();
+      if (myEpoch != _speechEpoch) return;
+
+      for (int i = 0; i < segments.length; i++) {
+        if (myEpoch != _speechEpoch) return;
+        final cleaned = cleanForSpeech(segments[i]);
+        if (cleaned.isEmpty) continue;
+
+        final isSlow = slowFirst && i == 0;
+        await _flutterTts!.setSpeechRate(isSlow ? 0.30 : 0.42);
+        await _flutterTts!.setPitch(1.0);
+        await _flutterTts!.setLanguage('en-US');
+
+        final sw = Stopwatch()..start();
+        await _flutterTts!.speak(cleaned);
+        sw.stop();
+
+        if (myEpoch != _speechEpoch) return;
+
+        // If Android TTS returned immediately before completion callback, enforce safe minimum gap
+        final minExpectedMs = estimateDurationMs(cleaned, slow: isSlow);
+        final elapsedMs = sw.elapsedMilliseconds;
+        if (i < segments.length - 1) {
+          final remainingToWait = (elapsedMs < (minExpectedMs * 0.6))
+              ? (minExpectedMs - elapsedMs) + pauseBetweenMs
+              : pauseBetweenMs;
+          await Future.delayed(Duration(milliseconds: remainingToWait.clamp(120, 2600)));
+        }
+      }
+    } catch (e) {
+      debugPrint('[OfflineSpeechService] speakSequence error: $e');
+    }
+  }
+
   Future<void> speakTts(String text, {bool slow = false}) => speak(text, slow: slow);
   Future<void> speakSlow(String text) => speak(text, slow: true);
 
   Future<void> stopTts() async {
+    _speechEpoch++;
     try {
       if (_flutterTts != null) {
         await _flutterTts!.stop();

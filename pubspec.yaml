@@ -16,7 +16,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html
 # In Windows, build-name is used as the major, minor, and patch parts
 # of the product and file versions while build-number is used as the build suffix.
-version: 1.0.0+1
+version: 1.0.0+2008
 
 environment:
   sdk: ^3.12.2
@@ -47,8 +47,16 @@ dependencies:
   uuid: ^4.6.0
   flutter_tts: ^4.2.3
   speech_to_text: ^7.3.0
-  rive: ^0.13.20
+  rive: 0.14.11
   flutter_animate: ^4.5.2
+  lottie: ^3.7.0
+  confetti: ^0.8.0
+  shimmer: ^4.0.0
+  sqflite_common_ffi_web: ^1.2.2
+  shared_preferences: ^2.5.6
+  web: ^1.1.1
+  audioplayers: ^6.8.1
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -75,7 +83,12 @@ flutter:
   assets:
     - assets/images/
     - assets/images/kids_clay/
+    - assets/kids_v2/
+    - assets/kids_v2/letters/
+    - assets/kids_v2/glyphs/
+    - assets/kids_v2/outfits/
     - assets/rive/
+    - assets/lottie/
     - assets/avatars/
     - assets/phonics/
     - assets/phonics/items/
@@ -83,6 +96,7 @@ flutter:
 
   shaders:
     - shaders/waterfall_flow.frag
+    - shaders/touchable_reveal.frag
 
   # To add assets to your application, add an assets section, like this:
   # assets:

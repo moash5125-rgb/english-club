@@ -3,10 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../../../core/services/kids_state_manager.dart';
 import '../../../../core/theme/kids_clay_theme.dart';
+import '../../../../data/models/kids_unit_model.dart';
 import '../../../../data/models/level_model.dart';
 import '../../../providers/app_providers.dart';
+import '../../../widgets/kids_clay/clay_pillow_card.dart';
 import '../../../widgets/kids_clay/kids_sky_scaffold.dart';
+import '../../../widgets/kids_clay/unit_picker_sheet.dart';
 import 'kids_bubble_pop_screen.dart';
 import 'kids_coloring_game_screen.dart';
 import 'kids_matching_game_screen.dart';
@@ -18,24 +22,64 @@ import 'letter_tracing_sketch_screen.dart';
 /// Kids Arcade / Games Hub (Screen 05)
 /// Joyful 2-column tactile 3D Game Grid uniting all 6 interactive games!
 class KidsGamesHubScreen extends ConsumerWidget {
-  const KidsGamesHubScreen({super.key});
+  final LevelModel? level;
+
+  const KidsGamesHubScreen({super.key, this.level});
+
+  int _activeUnitForLevel(int lvlNum) {
+    for (int u = 1; u <= 8; u++) {
+      if (!KidsStateManager.instance.isUnitCompleted(lvlNum, u)) return u;
+    }
+    return 8;
+  }
+
+  Future<void> _launchPickedUnitGame({
+    required BuildContext context,
+    required LevelModel activeLevel,
+    required List<KidsUnitSpec> units,
+    required int activeUnitNum,
+    required bool isAdmin,
+    required String gameTitle,
+    required String gameEmoji,
+    required Color accentColor,
+    required Widget Function(KidsUnitSpec unit) builder,
+  }) async {
+    final picked = await UnitPickerSheet.show(
+      context: context,
+      levelNumber: activeLevel.levelNumber,
+      gameTitle: gameTitle,
+      gameEmoji: gameEmoji,
+      accentColor: accentColor,
+      units: units,
+      activeUnitNumber: activeUnitNum,
+      isAdmin: isAdmin,
+    );
+    if (picked == null || !context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => builder(picked)),
+    );
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(sessionProvider);
     final user = session.user;
     final totalStars = user?.stars ?? 120;
-
-    const defaultLevel = LevelModel(
-      id: 'kids_lvl_1',
-      track: 'kids',
-      levelNumber: 1,
-      title: 'Phonics Jungle',
-      mapX: 0.5,
-      mapY: 0.8,
-      createdAt: '2026-01-01',
-      updatedAt: '2026-01-01',
-    );
+    final isAdmin = session.isAdmin || (user?.role == 'admin');
+    final lvlNum = (level?.levelNumber ?? user?.currentKidsLevel ?? 1).clamp(1, 5);
+    final activeLevel = level ??
+        LevelModel(
+          id: 'kids_lvl_$lvlNum',
+          track: 'kids',
+          levelNumber: lvlNum,
+          title: 'Level $lvlNum',
+          mapX: 0.5,
+          mapY: 0.8,
+          createdAt: '2026-01-01',
+          updatedAt: '2026-01-01',
+        );
+    final units = KidsUnitsCatalog.getUnitsForLevel(lvlNum);
+    final activeUnitNum = _activeUnitForLevel(lvlNum);
 
     return KidsSkyScaffold(
       body: Column(
@@ -104,25 +148,14 @@ class KidsGamesHubScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 6),
 
-          // 2. Clean 3D Header Banner: "Pick a Game!" (Screen 02 Master Style)
+          // 2. Cushioned Header Banner: "Pick an Adventure Game!"
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Container(
+            child: ClayPillowCard(
+              borderRadius: 22,
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFFFFF7ED), Color(0xFFFFEDD5)],
-                ),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFFED7AA), width: 1.8),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFC2410C).withOpacity(0.08),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
+              glowMode: ClayPillowGlow.gold,
+              showInnerNest: false,
               child: Row(
                 children: [
                   const Icon(
@@ -134,9 +167,9 @@ class KidsGamesHubScreen extends ConsumerWidget {
                   Text(
                     'Pick an Adventure Game! ✨',
                     style: GoogleFonts.fredoka(
-                      fontSize: 15,
+                      fontSize: 15.5,
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFFC2410C),
+                      color: const Color(0xFF9A3412),
                     ),
                   ),
                 ],
@@ -145,16 +178,12 @@ class KidsGamesHubScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
 
-          // 3. 2-Column Tactile 3D Game Grid (All 6 Games)
+          // 3. 2-Column Tactile 3D Cushioned Cream Game Grid (All 6 Games)
           Expanded(
-            child: Container(
+            child: ClayCreamBoard(
               margin: const EdgeInsets.symmetric(horizontal: 16.0),
               padding: const EdgeInsets.all(14.0),
-              decoration: BoxDecoration(
-                color: KidsClayTheme.cardWarmCream,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: KidsClayTheme.cardBorder, width: 2),
-              ),
+              borderRadius: 30,
               child: GridView.count(
                 physics: const BouncingScrollPhysics(),
                 crossAxisCount: 2,
@@ -169,13 +198,21 @@ class KidsGamesHubScreen extends ConsumerWidget {
                     subtitle: 'Rainbow Path',
                     emoji: '✏️',
                     accentColor: const Color(0xFFEC4899),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const LetterTracingSketchScreen(level: defaultLevel),
-                        ),
-                      );
-                    },
+                    onTap: () => _launchPickedUnitGame(
+                      context: context,
+                      activeLevel: activeLevel,
+                      units: units,
+                      activeUnitNum: activeUnitNum,
+                      isAdmin: isAdmin,
+                      gameTitle: 'Letter Tracing',
+                      gameEmoji: '✏️',
+                      accentColor: const Color(0xFFEC4899),
+                      builder: (u) => LetterTracingSketchScreen(
+                        level: activeLevel,
+                        unit: u,
+                        unitTitle: 'Unit ${u.unitNumber} • Trace',
+                      ),
+                    ),
                   ),
                   // Game 2: Coloring Studio
                   _buildArcadeCard(
@@ -184,13 +221,20 @@ class KidsGamesHubScreen extends ConsumerWidget {
                     subtitle: 'Talking Art Studio',
                     emoji: '🎨',
                     accentColor: const Color(0xFF10B981),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const KidsColoringGameScreen(),
-                        ),
-                      );
-                    },
+                    onTap: () => _launchPickedUnitGame(
+                      context: context,
+                      activeLevel: activeLevel,
+                      units: units,
+                      activeUnitNum: activeUnitNum,
+                      isAdmin: isAdmin,
+                      gameTitle: 'Color & Paint',
+                      gameEmoji: '🎨',
+                      accentColor: const Color(0xFF10B981),
+                      builder: (u) => KidsColoringGameScreen(
+                        level: activeLevel,
+                        unit: u,
+                      ),
+                    ),
                   ),
                   // Game 3: Match Cards
                   _buildArcadeCard(
@@ -199,13 +243,21 @@ class KidsGamesHubScreen extends ConsumerWidget {
                     subtitle: 'Talking Memory',
                     emoji: '🃏',
                     accentColor: const Color(0xFFF59E0B),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const KidsMatchingGameScreen(),
-                        ),
-                      );
-                    },
+                    onTap: () => _launchPickedUnitGame(
+                      context: context,
+                      activeLevel: activeLevel,
+                      units: units,
+                      activeUnitNum: activeUnitNum,
+                      isAdmin: isAdmin,
+                      gameTitle: 'Match Cards',
+                      gameEmoji: '🃏',
+                      accentColor: const Color(0xFFF59E0B),
+                      builder: (u) => KidsMatchingGameScreen(
+                        level: activeLevel,
+                        unit: u,
+                        singleRoundMode: true,
+                      ),
+                    ),
                   ),
                   // Game 4: Phonics TV
                   _buildArcadeCard(
@@ -214,28 +266,44 @@ class KidsGamesHubScreen extends ConsumerWidget {
                     subtitle: 'Fun Animated Clips',
                     emoji: '📺',
                     accentColor: const Color(0xFF6366F1),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const KidsPhonicsVideoScreen(level: defaultLevel),
-                        ),
-                      );
-                    },
+                    onTap: () => _launchPickedUnitGame(
+                      context: context,
+                      activeLevel: activeLevel,
+                      units: units,
+                      activeUnitNum: activeUnitNum,
+                      isAdmin: isAdmin,
+                      gameTitle: 'Phonics TV',
+                      gameEmoji: '📺',
+                      accentColor: const Color(0xFF6366F1),
+                      builder: (u) => KidsPhonicsVideoScreen(
+                        level: activeLevel,
+                        unit: u,
+                      ),
+                    ),
                   ),
-                  // Game 5: Word Monster
+                  // Game 5: Word Buddy
                   _buildArcadeCard(
                     context: context,
-                    title: 'Word Monster',
-                    subtitle: 'Feed the Monster',
-                    emoji: '👾',
+                    title: 'Word Buddy',
+                    subtitle: 'Buddy Letter Puzzle',
+                    emoji: '🦊',
                     accentColor: const Color(0xFF0EA5E9),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const KidsWordMonsterScreen(),
-                        ),
-                      );
-                    },
+                    onTap: () => _launchPickedUnitGame(
+                      context: context,
+                      activeLevel: activeLevel,
+                      units: units,
+                      activeUnitNum: activeUnitNum,
+                      isAdmin: isAdmin,
+                      gameTitle: 'Word Buddy',
+                      gameEmoji: '🦊',
+                      accentColor: const Color(0xFF0EA5E9),
+                      builder: (u) => KidsWordMonsterScreen(
+                        level: activeLevel,
+                        unit: u,
+                        customPuzzles: u.wordFoxPuzzles,
+                        unitTitle: 'Unit ${u.unitNumber}: ${u.title}',
+                      ),
+                    ),
                   ),
                   // Game 6: Bubble Pop
                   _buildArcadeCard(
@@ -244,13 +312,22 @@ class KidsGamesHubScreen extends ConsumerWidget {
                     subtitle: 'Sound Bubbles',
                     emoji: '🫧',
                     accentColor: const Color(0xFF8B5CF6),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const KidsBubblePopScreen(),
-                        ),
-                      );
-                    },
+                    onTap: () => _launchPickedUnitGame(
+                      context: context,
+                      activeLevel: activeLevel,
+                      units: units,
+                      activeUnitNum: activeUnitNum,
+                      isAdmin: isAdmin,
+                      gameTitle: 'Bubble Pop',
+                      gameEmoji: '🫧',
+                      accentColor: const Color(0xFF8B5CF6),
+                      builder: (u) => KidsBubblePopScreen(
+                        level: activeLevel,
+                        unit: u,
+                        customChallenges: u.bubbleChallenges,
+                        unitTitle: 'Unit ${u.unitNumber}: ${u.title}',
+                      ),
+                    ),
                   ),
                   // Game 7: Storybook Adventure
                   _buildArcadeCard(
@@ -259,13 +336,20 @@ class KidsGamesHubScreen extends ConsumerWidget {
                     subtitle: 'Magic Tales',
                     emoji: '📚',
                     accentColor: const Color(0xFF10B981),
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(
-                          builder: (_) => const KidsStorybookScreen(level: defaultLevel),
-                        ),
-                      );
-                    },
+                    onTap: () => _launchPickedUnitGame(
+                      context: context,
+                      activeLevel: activeLevel,
+                      units: units,
+                      activeUnitNum: activeUnitNum,
+                      isAdmin: isAdmin,
+                      gameTitle: 'Storybook',
+                      gameEmoji: '📚',
+                      accentColor: const Color(0xFF10B981),
+                      builder: (u) => KidsStorybookScreen(
+                        level: activeLevel,
+                        unit: u,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -285,67 +369,59 @@ class KidsGamesHubScreen extends ConsumerWidget {
     required Color accentColor,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return ClayPillowCard(
+      borderRadius: 24,
+      padding: const EdgeInsets.all(12),
+      glowMode: ClayPillowGlow.none,
       onTap: () {
         try {
           HapticFeedback.lightImpact();
         } catch (_) {}
         onTap();
       },
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: accentColor.withValues(alpha: 0.4),
-            width: 2.0,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 50,
+            height: 50,
+            decoration: BoxDecoration(
+              color: accentColor.withValues(alpha: 0.14),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: accentColor.withValues(alpha: 0.18),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Text(emoji, style: const TextStyle(fontSize: 28)),
+            ),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: accentColor.withValues(alpha: 0.15),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
+          const SizedBox(height: 8),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.fredoka(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: KidsClayTheme.textCocoaDark,
             ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: accentColor.withValues(alpha: 0.12),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(emoji, style: const TextStyle(fontSize: 26)),
-              ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: GoogleFonts.nunito(
+              fontSize: 11.5,
+              fontWeight: FontWeight.w800,
+              color: accentColor,
             ),
-            const SizedBox(height: 8),
-            Text(
-              title,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.fredoka(
-                fontSize: 14.5,
-                fontWeight: FontWeight.w700,
-                color: KidsClayTheme.textCocoaDark,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              subtitle,
-              textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: accentColor,
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
